@@ -1,0 +1,9 @@
+# Photos envoyées par les membres (on garde seulement le dossier)
+uploads/annonces/*
+!uploads/annonces/.gitkeep
+
+# Éditeurs / système
+.DS_Store
+.vscode/
+.idea/
+*.log

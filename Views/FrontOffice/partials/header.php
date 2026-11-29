@@ -1,0 +1,28 @@
+<?php $user = current_user(); $currentPage = $currentPage ?? ''; ?>
+<header class="site-header">
+    <div class="container header-inner">
+        <a class="brand" href="<?= e(url('annonces')) ?>">🌾 Racines de Demain</a>
+        <nav class="nav">
+            <a class="<?= $currentPage === 'annonces' ? 'active' : '' ?>" href="<?= e(url('annonces')) ?>">Annonces</a>
+            <a class="<?= $currentPage === 'annonce-create' ? 'active' : '' ?>" href="<?= e(url('annonce-create')) ?>">Publier</a>
+            <?php if ($user): ?>
+                <a class="<?= $currentPage === 'mes-annonces' ? 'active' : '' ?>" href="<?= e(url('mes-annonces')) ?>">Mes annonces</a>
+                <a class="<?= $currentPage === 'mes-propositions' ? 'active' : '' ?>" href="<?= e(url('mes-propositions')) ?>">Mes propositions</a>
+                <?php if (($user['role'] ?? '') === 'admin'): ?>
+                    <a href="<?= e(url('admin')) ?>">Administration</a>
+                <?php endif; ?>
+            <?php endif; ?>
+        </nav>
+        <div class="user-box">
+            <?php if ($user): ?>
+                <span>👤 <?= e($user['prenom'] . ' ' . $user['nom']) ?></span>
+                <form method="post" action="<?= e(url('logout')) ?>">
+                    <?= csrf_field() ?>
+                    <button class="btn btn-light btn-sm" type="submit">Déconnexion</button>
+                </form>
+            <?php elseif (config('dev_login')): ?>
+                <a class="btn btn-light btn-sm" href="<?= e(url('dev-login')) ?>">Connexion</a>
+            <?php endif; ?>
+        </div>
+    </div>
+</header>

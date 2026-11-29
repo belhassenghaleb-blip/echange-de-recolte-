@@ -1,0 +1,96 @@
+/* Racines de Demain – Front Office. Charte : bleu, vert olive, terracotta, rouge, or, crème */
+:root {
+    --blue: #1f4e79; --olive: #556b2f; --terracotta: #c0623b; --red: #b3261e; --gold: #d9a21b;
+    --cream: #faf5e8; --ink: #2b2b2b; --muted: #6f6a5d; --line: #e4dcc6; --white: #fff;
+}
+* { box-sizing: border-box; }
+body { margin: 0; font-family: "Segoe UI", system-ui, Arial, sans-serif; background: var(--cream); color: var(--ink); line-height: 1.5; }
+a { color: var(--blue); }
+h1, h2, h3 { color: var(--olive); line-height: 1.2; }
+.container { width: min(1100px, 92%); margin: 0 auto; }
+main.container { padding: 1.5rem 0 3rem; min-height: 70vh; }
+
+/* header */
+.site-header { background: var(--olive); color: var(--white); }
+.header-inner { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem; padding: .8rem 0; }
+.brand { color: var(--white); font-weight: 700; font-size: 1.2rem; text-decoration: none; }
+.nav { display: flex; flex-wrap: wrap; gap: .3rem; flex: 1; }
+.nav a { color: var(--white); text-decoration: none; padding: .35rem .7rem; border-radius: 6px; }
+.nav a:hover, .nav a.active { background: rgba(255, 255, 255, .18); }
+.user-box { display: flex; align-items: center; gap: .6rem; font-size: .9rem; }
+.user-box form { margin: 0; }
+
+/* boutons */
+.btn { display: inline-block; background: var(--terracotta); color: var(--white); border: 0; border-radius: 6px; padding: .55rem 1.1rem; font-size: 1rem; cursor: pointer; text-decoration: none; }
+.btn:hover { filter: brightness(.92); }
+.btn-light { background: var(--white); color: var(--ink); border: 1px solid var(--line); }
+.btn-danger { background: var(--red); }
+.btn-sm { padding: .3rem .7rem; font-size: .85rem; }
+
+/* alertes / badges */
+.alert { padding: .8rem 1rem; border-radius: 6px; margin-bottom: 1rem; border-left: 5px solid; }
+.alert-success { background: #e8f1d9; border-color: var(--olive); }
+.alert-error { background: #f9dcd9; border-color: var(--red); }
+.badge { display: inline-block; font-size: .75rem; padding: .1rem .55rem; border-radius: 999px; color: var(--white); }
+.badge-ok { background: var(--olive); } .badge-info { background: var(--blue); }
+.badge-danger { background: var(--red); } .badge-wait { background: var(--gold); color: var(--ink); }
+.tag { background: var(--cream); border: 1px solid var(--line); border-radius: 999px; font-size: .75rem; padding: .1rem .6rem; text-transform: capitalize; }
+
+/* accueil */
+.hero { background: linear-gradient(135deg, var(--blue), var(--olive)); color: var(--white); border-radius: 12px; padding: 2rem; margin-bottom: 1.5rem; }
+.hero h1 { color: var(--white); margin-top: 0; }
+.filters { display: flex; flex-wrap: wrap; gap: .6rem; margin-bottom: 1.5rem; }
+.filters input, .filters select { padding: .5rem; border: 1px solid var(--line); border-radius: 6px; font-size: 1rem; }
+.filters input[type=search] { flex: 1; min-width: 180px; }
+.suggestions { background: #fff8e1; border: 1px dashed var(--gold); border-radius: 12px; padding: 1rem 1.2rem; margin-bottom: 1.5rem; }
+.empty { background: var(--white); border: 1px dashed var(--line); padding: 2rem; text-align: center; border-radius: 8px; }
+
+/* cartes */
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 1.2rem; }
+.card { background: var(--white); border: 1px solid var(--line); border-radius: 10px; overflow: hidden; display: flex; flex-direction: column; }
+.card-img { display: block; height: 160px; background: #efe7cf; }
+.card-img img, .detail-img img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.placeholder { display: flex; align-items: center; justify-content: center; width: 100%; height: 100%; font-size: 3.5rem; }
+.placeholder.big { font-size: 6rem; min-height: 260px; }
+.card-body { padding: 1rem; }
+.card-body h3 { margin: .5rem 0 .2rem; font-size: 1.1rem; }
+.card-body h3 a { color: var(--olive); text-decoration: none; }
+.exchange { color: var(--terracotta); font-weight: 600; margin: .3rem 0 0; }
+.muted { color: var(--muted); }
+.pagination { display: flex; gap: .4rem; justify-content: center; margin-top: 2rem; }
+.pagination a { padding: .4rem .8rem; border: 1px solid var(--line); border-radius: 6px; background: var(--white); text-decoration: none; }
+.pagination a.active { background: var(--olive); color: var(--white); border-color: var(--olive); }
+
+/* détail */
+.back { display: inline-block; margin-bottom: 1rem; }
+.detail { display: grid; grid-template-columns: 1fr 1.2fr; gap: 2rem; background: var(--white); border: 1px solid var(--line); border-radius: 12px; padding: 1.5rem; }
+.detail-img { background: #efe7cf; border-radius: 10px; overflow: hidden; min-height: 260px; }
+.detail h1 { margin: .5rem 0; }
+.facts { list-style: none; padding: 0; }
+.facts li { padding: .35rem 0; border-bottom: 1px solid var(--line); }
+.actions { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; margin-top: 1rem; }
+.actions form { margin: 0; }
+.panel { background: var(--white); border: 1px solid var(--line); border-radius: 12px; padding: 1.2rem 1.5rem; margin-top: 1.5rem; }
+.proposal { display: flex; justify-content: space-between; gap: 1rem; padding: .9rem 0; border-bottom: 1px solid var(--line); }
+.proposal:last-child { border-bottom: 0; }
+
+/* formulaires */
+.form label { display: block; font-weight: 600; margin-bottom: 1rem; }
+.form input[type=text], .form input[type=number], .form select, .form textarea { display: block; width: 100%; margin-top: .3rem; padding: .55rem; border: 1px solid var(--line); border-radius: 6px; font: inherit; font-weight: 400; }
+.form .row { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+.error { display: block; color: var(--red); font-weight: 400; margin-top: .25rem; }
+
+/* tableaux */
+.table-wrap { overflow-x: auto; }
+.table { width: 100%; border-collapse: collapse; background: var(--white); border: 1px solid var(--line); border-radius: 8px; }
+.table th, .table td { padding: .65rem .8rem; text-align: left; border-bottom: 1px solid var(--line); vertical-align: middle; }
+.table th { background: #f1ead4; color: var(--olive); }
+.table .actions { margin: 0; }
+
+.site-footer { background: var(--olive); color: var(--white); text-align: center; padding: 1.2rem 0; font-size: .9rem; }
+.site-footer p { margin: .2rem 0; }
+
+@media (max-width: 720px) {
+    .detail, .form .row { grid-template-columns: 1fr; }
+    .proposal { flex-direction: column; }
+}

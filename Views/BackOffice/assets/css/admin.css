@@ -1,0 +1,43 @@
+/* Racines de Demain – Back Office */
+:root { --blue: #1f4e79; --olive: #556b2f; --terracotta: #c0623b; --red: #b3261e; --gold: #d9a21b; --bg: #f3f1ea; --line: #e0dccd; --ink: #2b2b2b; --muted: #6f6a5d; }
+* { box-sizing: border-box; }
+body { margin: 0; font-family: "Segoe UI", system-ui, Arial, sans-serif; background: var(--bg); color: var(--ink); display: flex; min-height: 100vh; }
+a { color: var(--blue); }
+h1, h2 { color: var(--blue); }
+.sidebar { width: 230px; background: var(--blue); color: #fff; padding: 1.2rem 1rem; flex-shrink: 0; }
+.sidebar .brand { font-size: 1.1rem; font-weight: 700; margin-bottom: 1.5rem; display: block; }
+.sidebar a { display: block; color: #fff; text-decoration: none; padding: .55rem .8rem; border-radius: 6px; margin-bottom: .2rem; }
+.sidebar a:hover, .sidebar a.active { background: rgba(255, 255, 255, .18); }
+.sidebar .who { font-size: .85rem; opacity: .85; margin: 1.5rem 0 .5rem; }
+.sidebar form { margin: 0; }
+.content { flex: 1; padding: 1.5rem 2rem; min-width: 0; }
+.btn { display: inline-block; background: var(--blue); color: #fff; border: 0; border-radius: 6px; padding: .5rem 1rem; cursor: pointer; text-decoration: none; font-size: .95rem; }
+.btn-light { background: #fff; color: var(--ink); border: 1px solid var(--line); }
+.btn-danger { background: var(--red); }
+.btn-sm { padding: .25rem .6rem; font-size: .8rem; }
+.alert { padding: .8rem 1rem; border-radius: 6px; margin-bottom: 1rem; border-left: 5px solid; }
+.alert-success { background: #e8f1d9; border-color: var(--olive); }
+.alert-error { background: #f9dcd9; border-color: var(--red); }
+.badge { display: inline-block; font-size: .75rem; padding: .1rem .55rem; border-radius: 999px; color: #fff; }
+.badge-ok { background: var(--olive); } .badge-info { background: var(--blue); } .badge-danger { background: var(--red); } .badge-wait { background: var(--gold); color: var(--ink); }
+.stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 1rem; margin-bottom: 1.5rem; }
+.stat { background: #fff; border: 1px solid var(--line); border-radius: 10px; padding: 1rem; }
+.stat strong { display: block; font-size: 1.8rem; color: var(--blue); }
+.stat.warn strong { color: var(--red); }
+.panel { background: #fff; border: 1px solid var(--line); border-radius: 10px; padding: 1rem 1.3rem; margin-bottom: 1.5rem; }
+.filters { display: flex; flex-wrap: wrap; gap: .6rem; margin-bottom: 1rem; }
+.filters input, .filters select, .inline select { padding: .45rem; border: 1px solid var(--line); border-radius: 6px; font-size: .95rem; }
+.table-wrap { overflow-x: auto; }
+.table { width: 100%; border-collapse: collapse; background: #fff; border: 1px solid var(--line); }
+.table th, .table td { padding: .6rem .8rem; text-align: left; border-bottom: 1px solid var(--line); vertical-align: middle; }
+.table th { background: #e9eef4; color: var(--blue); }
+.inline { display: inline-flex; gap: .4rem; align-items: center; margin: 0; }
+.actions { display: flex; gap: .4rem; flex-wrap: wrap; align-items: center; }
+.actions form { margin: 0; }
+.muted { color: var(--muted); }
+.pagination { display: flex; gap: .4rem; margin-top: 1rem; }
+.pagination a { padding: .35rem .7rem; border: 1px solid var(--line); border-radius: 6px; background: #fff; text-decoration: none; }
+.pagination a.active { background: var(--blue); color: #fff; border-color: var(--blue); }
+.facts { list-style: none; padding: 0; } .facts li { padding: .3rem 0; border-bottom: 1px solid var(--line); }
+.thumb { max-width: 260px; border-radius: 8px; }
+@media (max-width: 760px) { body { flex-direction: column; } .sidebar { width: 100%; } .content { padding: 1rem; } }

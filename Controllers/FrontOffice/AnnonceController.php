@@ -1,0 +1,207 @@
+<?php
+declare(strict_types=1);
+
+namespace Controllers\FrontOffice;
+
+use Config;
+use Controllers\AnnonceCRUD;
+use Controllers\Auth;
+use Controllers\Controller;
+use Controllers\PropositionCRUD;
+use Controllers\Upload;
+use Controllers\Validator;
+use Models\Annonce;
+
+final class AnnonceController extends Controller
+{
+    private AnnonceCRUD $annonces;
+    private PropositionCRUD $propositions;
+
+    public function __construct()
+    {
+        $this->annonces = new AnnonceCRUD();
+        $this->propositions = new PropositionCRUD();
+    }
+
+    /** Liste publique : recherche, filtres, pagination (+ suggestions pour les membres connectés). */
+    public function index(): void
+    {
+        $query = array_filter([
+            'q'            => trim((string) ($_GET['q'] ?? '')),
+            'categorie'    => (string) ($_GET['categorie'] ?? ''),
+            'localisation' => trim((string) ($_GET['localisation'] ?? '')),
+        ], 'strlen');
+        if (isset($query['categorie']) && !in_array($query['categorie'], Config::get('categories'), true)) {
+            unset($query['categorie']);
+        }
+
+        $result = $this->annonces->search($query + ['statut' => 'active'], (int) ($_GET['p'] ?? 1), (int) Config::get('per_page'));
+
+        $this->render('FrontOffice', 'annonces', [
+            'title' => 'Annonces', 'currentPage' => 'annonces',
+            'filters'     => $query + ['q' => '', 'categorie' => '', 'localisation' => ''],
+            'query'       => $query,
+            'result'      => $result,
+            'suggestions' => Auth::check() ? $this->suggestionsFor(Auth::id()) : [],
+        ]);
+    }
+
+   
+    public function suggestionsFor(int $idUtilisateur): array
+    {
+        return $this->annonces->suggestions($idUtilisateur, 3);
+    }
+
+    public function show(): void
+    {
+        $annonce = $this->findOr404($this->id($_GET));
+        $isOwner = Auth::check() && Auth::id() === $annonce->getIdUtilisateur();
+
+        // Une annonce signalée est cachée au public (visible par son auteur et l'administrateur).
+        if ($annonce->getStatut() === 'signalée' && !$isOwner && !Auth::isAdmin()) {
+            $this->abort404();
+        }
+
+        $propositions = [];
+        if (Auth::check()) {
+            $all = $this->propositions->findByAnnonce($annonce->getIdAnnonce());
+            $propositions = $isOwner
+                ? $all
+                : array_values(array_filter($all, fn($p) => $p->getIdUtilisateur() === Auth::id()));
+        }
+
+        $this->render('FrontOffice', 'annonce', [
+            'title' => $annonce->getTitre(), 'currentPage' => 'annonces',
+            'annonce'      => $annonce,
+            'isOwner'      => $isOwner,
+            'propositions' => $propositions,
+            'hasReported'  => Auth::check() && $this->annonces->hasReported($annonce->getIdAnnonce(), Auth::id()),
+            'hasPending'   => Auth::check() && $this->propositions->hasPending($annonce->getIdAnnonce(), Auth::id()),
+        ]);
+    }
+
+    public function create(): void
+    {
+        Auth::require();
+        $errors = [];
+        $values = [];
+
+        if ($this->isPost()) {
+            verify_csrf();
+            [$errors, $values] = Validator::annonce($_POST);
+            $photo = '';
+            if (!$errors && !empty($_FILES['photo']['name'])) {
+                try {
+                    $photo = Upload::save($_FILES['photo']);
+                } catch (\InvalidArgumentException $e) {
+                    $errors['photo'] = $e->getMessage();
+                }
+            }
+            if (!$errors) {
+                $id = $this->annonces->add(new Annonce($values + ['idUtilisateur' => Auth::id(), 'photo' => $photo]));
+                flash('success', 'Votre annonce est publiée.');
+                redirect('annonce', ['id' => $id]);
+            }
+        }
+
+        $this->render('FrontOffice', 'annonce_form', [
+            'title' => 'Publier une annonce', 'currentPage' => 'annonce-create',
+            'mode' => 'create', 'annonce' => null, 'values' => $values, 'errors' => $errors,
+        ]);
+    }
+
+    public function edit(): void
+    {
+        Auth::require();
+        $annonce = $this->findOr404($this->id($_GET));
+        if ($annonce->getIdUtilisateur() !== Auth::id()) {
+            $this->abort403();
+        }
+        if (!$annonce->isActive()) {
+            flash('error', 'Seule une annonce active peut être modifiée.');
+            redirect('annonce', ['id' => $annonce->getIdAnnonce()]);
+        }
+
+        $errors = [];
+        $values = $annonce->toArray();
+
+        if ($this->isPost()) {
+            verify_csrf();
+            [$errors, $values] = Validator::annonce($_POST);
+            $newPhoto = null;
+            if (!$errors && !empty($_FILES['photo']['name'])) {
+                try {
+                    $newPhoto = Upload::save($_FILES['photo']);
+                } catch (\InvalidArgumentException $e) {
+                    $errors['photo'] = $e->getMessage();
+                }
+            }
+            if (!$errors) {
+                $annonce->setTitre($values['titre']);
+                $annonce->setCategorie($values['categorie']);
+                $annonce->setProduit($values['produit']);
+                $annonce->setDescription($values['description']);
+                $annonce->setQuantite((float) $values['quantite']);
+                $annonce->setUnite($values['unite']);
+                $annonce->setEchangeSouhaite($values['echangeSouhaite']);
+                $annonce->setLocalisation($values['localisation']);
+                if ($newPhoto !== null) {
+                    Upload::delete($annonce->getPhoto());
+                    $annonce->setPhoto($newPhoto);
+                }
+                $this->annonces->update($annonce);
+                flash('success', 'Annonce modifiée.');
+                redirect('annonce', ['id' => $annonce->getIdAnnonce()]);
+            }
+        }
+
+        $this->render('FrontOffice', 'annonce_form', [
+            'title' => 'Modifier mon annonce', 'currentPage' => 'mes-annonces',
+            'mode' => 'edit', 'annonce' => $annonce, 'values' => $values, 'errors' => $errors,
+        ]);
+    }
+
+    public function delete(): void
+    {
+        $this->requirePost();
+        Auth::require();
+        $annonce = $this->findOr404($this->id($_POST));
+        if ($annonce->getIdUtilisateur() !== Auth::id()) {
+            $this->abort403();
+        }
+        Upload::delete($annonce->getPhoto());
+        $this->annonces->delete($annonce->getIdAnnonce());
+        flash('success', 'Annonce supprimée.');
+        redirect('mes-annonces');
+    }
+
+    public function report(): void
+    {
+        $this->requirePost();
+        Auth::require();
+        $annonce = $this->findOr404($this->id($_POST));
+
+        if ($annonce->getIdUtilisateur() === Auth::id()) {
+            flash('error', 'Vous ne pouvez pas signaler votre propre annonce.');
+        } elseif ($this->annonces->report($annonce->getIdAnnonce(), Auth::id())) {
+            flash('success', 'Merci, votre signalement a été enregistré.');
+        } else {
+            flash('error', 'Vous avez déjà signalé cette annonce.');
+        }
+        redirect('annonces');
+    }
+
+    public function mine(): void
+    {
+        Auth::require();
+        $this->render('FrontOffice', 'mes_annonces', [
+            'title' => 'Mes annonces', 'currentPage' => 'mes-annonces',
+            'annonces' => $this->annonces->findByUser(Auth::id()),
+        ]);
+    }
+
+    private function findOr404(int $id): Annonce
+    {
+        return $this->annonces->find($id) ?? $this->abort404();
+    }
+}

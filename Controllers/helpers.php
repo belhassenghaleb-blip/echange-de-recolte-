@@ -1,0 +1,103 @@
+<?php
+
+declare(strict_types=1);
+
+function config(string $key, mixed $default = null): mixed
+{
+    return Config::get($key, $default);
+}
+
+
+function e(mixed $value): string
+{
+    return htmlspecialchars((string) $value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+}
+
+
+function url(string $page, array $params = []): string
+{
+    return 'index.php?' . http_build_query(['page' => $page] + $params);
+}
+
+function redirect(string $page, array $params = []): never
+{
+    header('Location: ' . url($page, $params));
+    exit;
+}
+
+
+
+function current_user(): ?array
+{
+    return $_SESSION['user'] ?? null;
+}
+
+function flash(string $type, string $message): void
+{
+    $_SESSION['flash'][] = ['type' => $type, 'message' => $message];
+}
+
+function consume_flashes(): array
+{
+    $messages = $_SESSION['flash'] ?? [];
+    unset($_SESSION['flash']);
+    return $messages;
+}
+
+
+
+function csrf_token(): string
+{
+    if (empty($_SESSION['csrf'])) {
+        $_SESSION['csrf'] = bin2hex(random_bytes(32));
+    }
+    return $_SESSION['csrf'];
+}
+
+function csrf_field(): string
+{
+    return '<input type="hidden" name="csrf" value="' . e(csrf_token()) . '">';
+}
+
+function verify_csrf(): void
+{
+    $sent = (string) ($_POST['csrf'] ?? '');
+    if ($sent === '' || !hash_equals(csrf_token(), $sent)) {
+        http_response_code(419);
+        exit('Session expirée ou requête invalide. Rechargez la page et réessayez.');
+    }
+}
+
+
+
+function date_fr(string $datetime): string
+{
+    $t = strtotime($datetime);
+    return $t ? date('d/m/Y', $t) : '';
+}
+
+function qty(float $value): string
+{
+    return rtrim(rtrim(number_format($value, 2, ',', ' '), '0'), ',');
+}
+
+function category_icon(string $category): string
+{
+    return ['graines' => '🌱', 'fruits' => '🍊', 'légumes' => '🥕', 'herbes' => '🌿'][$category] ?? '🌾';
+}
+
+function status_badge(string $status): string
+{
+    $class = match ($status) {
+        'active', 'acceptée'    => 'ok',
+        'échangée'              => 'info',
+        'signalée', 'refusée'   => 'danger',
+        default                 => 'wait',
+    };
+    return '<span class="badge badge-' . $class . '">' . e($status) . '</span>';
+}
+
+function photo_url(string $photo): string
+{
+    return 'uploads/annonces/' . rawurlencode($photo);
+}
