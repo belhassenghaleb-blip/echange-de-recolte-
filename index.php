@@ -18,6 +18,12 @@ spl_autoload_register(static function (string $class): void {
     }
 });
 
+// Bibliothèques installées par Composer (Dompdf pour les PDF), seulement si « composer install » a été lancé.
+// Sans vendor/, le site fonctionne : seuls les exports PDF affichent un message.
+if (is_file(__DIR__ . '/vendor/autoload.php')) {
+    require __DIR__ . '/vendor/autoload.php';
+}
+
 $routes = require __DIR__ . '/Controllers/routes.php';
 
 // La page demandée doit être un texte (pas un tableau comme ?page[]=x)

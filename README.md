@@ -119,7 +119,7 @@ Contributes to UN SDGs 2 (Zero Hunger), 11 (Sustainable Cities), 12 (Responsible
 
 ## Getting Started
 ### Requirements
-[XAMPP](https://www.apachefriends.org/) (Apache + PHP 8.1+ + MySQL/MariaDB + phpMyAdmin). The PHP extensions `pdo_mysql`, `mbstring` and `fileinfo` are enabled by default in XAMPP.
+[XAMPP](https://www.apachefriends.org/) (Apache + PHP 8.1+ + MySQL/MariaDB + phpMyAdmin) and [Composer](https://getcomposer.org/). The PHP extensions `pdo_mysql`, `mbstring`, `dom` and `fileinfo` are enabled by default in XAMPP; enable `gd` (remove the `;` before `extension=gd` in `C:\xampp\php\php.ini`, then restart Apache) so that photos appear in the PDF exports.
 
 ### Installation (XAMPP)
 1. **Get the code** into XAMPP's web folder, e.g. `C:\xampp\htdocs\racines-de-demain`:
@@ -128,10 +128,16 @@ Contributes to UN SDGs 2 (Zero Hunger), 11 (Sustainable Cities), 12 (Responsible
    git clone https://github.com/<organisation>/Esprit-PW-2A2-2026-RacinesDeDemain.git racines-de-demain
    ```
    (or copy the project folder there).
-2. **Start Apache and MySQL** from the XAMPP Control Panel.
-3. **Create the database:** open <http://localhost/phpmyadmin> → *Importer* → choose `racines_de_demain.sql` → *Exécuter*.
+2. **Install the PHP libraries** (Dompdf, used for the PDF exports) in the project folder:
+   ```bash
+   cd C:\xampp\htdocs\racines-de-demain
+   composer install
+   ```
+   This creates the `vendor/` folder (git-ignored). Without it the site still works; only the PDF exports show a message.
+3. **Start Apache and MySQL** from the XAMPP Control Panel.
+4. **Create the database:** open <http://localhost/phpmyadmin> → *Importer* → choose `racines_de_demain.sql` → *Exécuter*.
    It creates the database `racines_de_demain` with demo data. To reset the demo data, import it again.
-4. **Open the site:** <http://localhost/racines-de-demain/index.php?page=annonces>
+5. **Open the site:** <http://localhost/racines-de-demain/index.php?page=annonces>
 
 ### Environment variables
 No configuration is needed on XAMPP: the defaults below are used when a variable is not defined. On a real server, set them (e.g. `SetEnv APP_DEBUG 0` in the Apache configuration, or in the host's dashboard).
