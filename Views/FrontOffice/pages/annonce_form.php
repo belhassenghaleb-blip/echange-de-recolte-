@@ -45,7 +45,7 @@ $err = fn(string $k) => isset($errors[$k]) ? '<small class="error">' . e($errors
     <label>Localisation
         <input type="text" name="localisation" required minlength="2" maxlength="80" data-label="La localisation" value="<?= e($v('localisation')) ?>"><?= $err('localisation') ?>
     </label>
-    <label>Photo (JPG, PNG, WebP – 2 Mo max)
+    <label>Photo (JPG, PNG, WebP – 5 Mo max)
         <input type="file" name="photo" accept="image/jpeg,image/png,image/webp"><?= $err('photo') ?>
     </label>
     <button class="btn" type="submit"><?= $mode === 'edit' ? 'Enregistrer' : 'Publier' ?></button>

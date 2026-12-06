@@ -1,6 +1,7 @@
 # Photos envoyées par les membres (on garde seulement le dossier)
 uploads/annonces/*
 !uploads/annonces/.gitkeep
+!uploads/annonces/.htaccess
 
 # Dépendances et secrets
 vendor/

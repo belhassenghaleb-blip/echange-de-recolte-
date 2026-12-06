@@ -24,7 +24,7 @@ This project was developed as part of the **Web Technologies Project (PW) – 2n
 **Front Office**
 - Browse, search and filter announcements (`annonces`) with pagination – open to visitors
 - Rule-based **suggestions** for logged-in members (`AnnonceController::suggestionsFor()`, ready to be replaced by the AI service)
-- Publish, edit and delete your own announcements, with photo upload (JPG/PNG/WebP, 2 MB)
+- Publish, edit and delete your own announcements, with photo upload (JPG/PNG/WebP, 5 MB)
 - Make an exchange proposal on someone else's announcement (one pending proposal per member per announcement)
 - Answer proposals: **accepting** one marks the announcement as *échangée* and automatically refuses the other pending proposals (one SQL transaction)
 - Report an announcement (one report per member); it is hidden from the public after 3 reports (`report_threshold`)
