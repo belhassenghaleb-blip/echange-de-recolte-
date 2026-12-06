@@ -1,10 +1,14 @@
 <?php
 declare(strict_types=1);
 
-session_start();
-
-require __DIR__ . '/config.php';                 
+require __DIR__ . '/config.php';
+Config::startSession();
 require __DIR__ . '/Controllers/helpers.php';
+
+// En-têtes de sécurité envoyés avec chaque page
+header('X-Content-Type-Options: nosniff');   // le navigateur ne devine pas le type des fichiers
+header('X-Frame-Options: DENY');             // interdit d'afficher le site dans une iframe (clickjacking)
+header('Referrer-Policy: same-origin');      // n'envoie pas l'URL de nos pages aux autres sites
 
 // Chargement automatique : Models\Annonce -> Models/Annonce.php ; Controllers\FrontOffice\X -> Controllers/FrontOffice/X.php
 spl_autoload_register(static function (string $class): void {
@@ -15,17 +19,20 @@ spl_autoload_register(static function (string $class): void {
 });
 
 $routes = require __DIR__ . '/Controllers/routes.php';
-$page = (string) ($_GET['page'] ?? 'annonces');
 
-if (!isset($routes[$page])) {
-    (new Controllers\FrontOffice\ErrorController())->notFound();
-    exit;
+// La page demandée doit être un texte (pas un tableau comme ?page[]=x)
+$page = $_GET['page'] ?? 'annonces';
+if (!is_string($page)) {
+    $page = '';
 }
 
-[$controller, $method] = $routes[$page];
-
 try {
-    (new $controller())->$method();
+    if (!isset($routes[$page])) {
+        (new Controllers\FrontOffice\ErrorController())->notFound();
+    } else {
+        [$controller, $method] = $routes[$page];
+        (new $controller())->$method();
+    }
 } catch (Throwable $e) {
     http_response_code(500);
     error_log($e->getMessage());

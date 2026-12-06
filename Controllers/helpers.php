@@ -48,7 +48,7 @@ function consume_flashes(): array
 
 function csrf_token(): string
 {
-    if (empty($_SESSION['csrf'])) {
+    if (!isset($_SESSION['csrf']) || !is_string($_SESSION['csrf']) || $_SESSION['csrf'] === '') {
         $_SESSION['csrf'] = bin2hex(random_bytes(32));
     }
     return $_SESSION['csrf'];
@@ -61,8 +61,9 @@ function csrf_field(): string
 
 function verify_csrf(): void
 {
-    $sent = (string) ($_POST['csrf'] ?? '');
-    if ($sent === '' || !hash_equals(csrf_token(), $sent)) {
+    $sent = $_POST['csrf'] ?? null;
+    $expected = $_SESSION['csrf'] ?? null;
+    if (!is_string($sent) || $sent === '' || !is_string($expected) || !hash_equals($expected, $sent)) {
         http_response_code(419);
         exit('Session expirée ou requête invalide. Rechargez la page et réessayez.');
     }
