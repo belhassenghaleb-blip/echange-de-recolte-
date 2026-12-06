@@ -119,3 +119,32 @@ function photo_url(string $photo): string
 {
     return 'uploads/annonces/' . rawurlencode($photo);
 }
+
+// ---- Google Maps (sans clé API). Dans les vues, toujours afficher le résultat avec e().
+
+// Texte recherché sur la carte : « <lieu>, Tunisie » (ou « Tunisie » si le lieu est vide)
+function maps_query(string $lieu): string
+{
+    $lieu = trim($lieu);
+    if ($lieu === '') {
+        return 'Tunisie';
+    }
+    // Évite « Tunis, Tunisie, Tunisie » si l'utilisateur a déjà écrit le pays
+    if (mb_stripos($lieu, 'tunisie', 0, 'UTF-8') !== false) {
+        return $lieu;
+    }
+    return $lieu . ', Tunisie';
+}
+
+// Lien officiel « Rechercher sur Google Maps » (s'ouvre dans un nouvel onglet)
+function maps_url(string $lieu): string
+{
+    return 'https://www.google.com/maps/search/?api=1&query=' . rawurlencode(maps_query($lieu));
+}
+
+// Adresse de la carte intégrée (iframe), zoom limité entre 1 et 20
+function maps_embed_url(string $lieu, int $zoom = 11): string
+{
+    $zoom = max(1, min(20, $zoom));
+    return 'https://maps.google.com/maps?q=' . rawurlencode(maps_query($lieu)) . '&z=' . $zoom . '&output=embed';
+}
