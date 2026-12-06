@@ -102,6 +102,28 @@ class AnnonceCRUD
     }
 
     /**
+     * Nombre d'annonces actives par localisation (page « Carte des annonces »).
+     * TRIM ignore les espaces autour ; la collation utf8mb4_unicode_ci ignore la casse et les accents,
+     * donc « Béja », « beja » et « BEJA » forment un seul groupe. MIN() choisit un nom stable à afficher.
+     * @return array<int, array{lieu: string, nb: int}>
+     */
+    public function countByLocalisation(): array
+    {
+        $stmt = $this->db->prepare(
+            "SELECT MIN(TRIM(localisation)) AS lieu, COUNT(*) AS nb
+             FROM annonce
+             WHERE statut = :statut AND TRIM(localisation) <> ''
+             GROUP BY TRIM(localisation)
+             ORDER BY nb DESC, lieu ASC"
+        );
+        $stmt->execute(['statut' => 'active']);
+        return array_map(
+            fn(array $r) => ['lieu' => (string) $r['lieu'], 'nb' => (int) $r['nb']],
+            $stmt->fetchAll()
+        );
+    }
+
+    /**
      * Suggestions à base de règles : annonces actives des autres membres,
      * celles dont la catégorie correspond aux catégories du membre passent en premier.
      * @return Annonce[]

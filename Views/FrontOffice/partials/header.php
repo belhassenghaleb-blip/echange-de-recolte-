@@ -4,6 +4,7 @@
         <a class="brand" href="<?= e(url('annonces')) ?>">🌾 Racines de Demain</a>
         <nav class="nav">
             <a class="<?= $currentPage === 'annonces' ? 'active' : '' ?>" href="<?= e(url('annonces')) ?>">Annonces</a>
+            <a class="<?= $currentPage === 'carte' ? 'active' : '' ?>" href="<?= e(url('carte')) ?>">Carte</a>
             <a class="<?= $currentPage === 'annonce-create' ? 'active' : '' ?>" href="<?= e(url('annonce-create')) ?>">Publier</a>
             <?php if ($user): ?>
                 <a class="<?= $currentPage === 'mes-annonces' ? 'active' : '' ?>" href="<?= e(url('mes-annonces')) ?>">Mes annonces</a>

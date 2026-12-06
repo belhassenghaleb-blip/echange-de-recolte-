@@ -52,6 +52,30 @@ final class AnnonceController extends Controller
         return $this->annonces->suggestions($idUtilisateur, 3);
     }
 
+    /** Carte des annonces : localisations les plus actives + carte Google Maps. */
+    public function carte(): void
+    {
+        $lieux = $this->annonces->countByLocalisation();
+
+        // Par défaut : la localisation qui a le plus d'annonces ('' => la carte montre « Tunisie »)
+        $selected = $lieux[0]['lieu'] ?? '';
+
+        // ?lieu=... est accepté seulement s'il fait partie de la liste (jamais un texte libre)
+        $demande = mb_strtolower(trim(get_string('lieu')), 'UTF-8');
+        foreach ($lieux as $l) {
+            if ($demande !== '' && mb_strtolower($l['lieu'], 'UTF-8') === $demande) {
+                $selected = $l['lieu'];
+                break;
+            }
+        }
+
+        $this->render('FrontOffice', 'carte', [
+            'title' => 'Carte des annonces', 'currentPage' => 'carte',
+            'lieux'    => $lieux,
+            'selected' => $selected,
+        ]);
+    }
+
     public function show(): void
     {
         $annonce = $this->findOr404($this->id($_GET));

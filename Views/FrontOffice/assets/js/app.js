@@ -42,4 +42,36 @@ document.addEventListener('DOMContentLoaded', function () {
             if (!valid) { ev.preventDefault(); }
         });
     });
+
+    // Carte des annonces : clic sur une ville => la carte se déplace, sans recharger la page
+    var frame = document.getElementById('map-frame');
+    if (frame) {
+        var places = document.querySelectorAll('.map-place');
+        var annoncesLink = document.getElementById('map-annonces');
+        var lieuName = document.getElementById('map-lieu');
+
+        places.forEach(function (link) {
+            link.addEventListener('click', function (ev) {
+                // Ctrl/Cmd/Maj + clic ou clic molette : on laisse le navigateur ouvrir le lien normalement
+                if (ev.ctrlKey || ev.metaKey || ev.shiftKey || ev.button !== 0) { return; }
+                var embed = link.dataset.embed || '';
+                if (embed.indexOf('https://maps.google.com/') !== 0) { return; } // seulement Google Maps
+                ev.preventDefault();
+
+                frame.src = embed;
+                frame.title = 'Carte Google Maps : ' + link.dataset.lieu;
+
+                places.forEach(function (other) {
+                    other.classList.remove('active');
+                    other.removeAttribute('aria-current');
+                });
+                link.classList.add('active');
+                link.setAttribute('aria-current', 'true');
+
+                if (annoncesLink) { annoncesLink.href = link.dataset.annonces; }
+                if (lieuName) { lieuName.textContent = link.dataset.lieu; }   // textContent : jamais de HTML
+                history.replaceState(null, '', link.href);                     // l'URL garde la ville choisie
+            });
+        });
+    }
 });

@@ -9,6 +9,7 @@ return [
     // ---- Front Office
     'annonces'             => [FrontOffice\AnnonceController::class, 'index'],
     'annonce'              => [FrontOffice\AnnonceController::class, 'show'],
+    'carte'                => [FrontOffice\AnnonceController::class, 'carte'],
     'annonce-create'       => [FrontOffice\AnnonceController::class, 'create'],
     'annonce-edit'         => [FrontOffice\AnnonceController::class, 'edit'],
     'annonce-delete'       => [FrontOffice\AnnonceController::class, 'delete'],
