@@ -47,11 +47,11 @@ class AnnonceCRUD
         }
         if (!empty($f['localisation'])) {
             $where[] = 'a.localisation LIKE :loc';
-            $params['loc'] = '%' . $f['localisation'] . '%';
+            $params['loc'] = '%' . self::escapeLike($f['localisation']) . '%';
         }
         if (!empty($f['q'])) {
             $where[] = '(a.titre LIKE :q1 OR a.produit LIKE :q2 OR a.description LIKE :q3)';
-            $params['q1'] = $params['q2'] = $params['q3'] = '%' . $f['q'] . '%';
+            $params['q1'] = $params['q2'] = $params['q3'] = '%' . self::escapeLike($f['q']) . '%';
         }
         $clause = $where ? ' WHERE ' . implode(' AND ', $where) : '';
 
@@ -76,6 +76,15 @@ class AnnonceCRUD
             'pages' => $pages,
             'page'  => $page,
         ];
+    }
+
+    /**
+     * Dans un LIKE, % et _ sont des jokers : on les protège avec \ pour qu'ils soient
+     * cherchés comme de vrais caractères (ex. q="%" ne doit pas renvoyer toutes les annonces).
+     */
+    private static function escapeLike(string $value): string
+    {
+        return addcslashes($value, '\\%_');
     }
 
     /** Annonces d'un membre, avec le nombre de propositions en attente. @return Annonce[] */
