@@ -2,6 +2,11 @@
 uploads/annonces/*
 !uploads/annonces/.gitkeep
 
+# Dépendances et secrets
+vendor/
+.env
+config.local.php
+
 # Éditeurs / système
 .DS_Store
 .vscode/
