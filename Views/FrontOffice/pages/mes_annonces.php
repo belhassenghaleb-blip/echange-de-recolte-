@@ -1,5 +1,6 @@
 <h1>Mes annonces</h1>
-<p><a class="btn" href="<?= e(url('annonce-create')) ?>">+ Publier une annonce</a></p>
+<p><a class="btn" href="<?= e(url('annonce-create')) ?>">+ Publier une annonce</a>
+    <?php if ($annonces): ?><a class="btn btn-light" href="<?= e(url('mes-annonces-csv')) ?>">⬇ Exporter en Excel</a><?php endif; ?></p>
 <?php if (!$annonces): ?>
     <p class="empty">Vous n'avez publié aucune annonce pour l'instant.</p>
 <?php else: ?>

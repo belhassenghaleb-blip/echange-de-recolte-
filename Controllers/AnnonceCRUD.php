@@ -33,7 +33,12 @@ class AnnonceCRUD
     }
 
    
-    public function search(array $f, int $page, int $perPage): array
+    /**
+     * Clause WHERE + paramètres liés pour les filtres (statut, categorie, localisation, q).
+     * Partagée par search() (liste paginée) et findAll() (exports) : une seule logique de filtres.
+     * @return array{0: string, 1: array<string, string>}
+     */
+    private function where(array $f): array
     {
         $where = [];
         $params = [];
@@ -53,7 +58,21 @@ class AnnonceCRUD
             $where[] = '(a.titre LIKE :q1 OR a.produit LIKE :q2 OR a.description LIKE :q3)';
             $params['q1'] = $params['q2'] = $params['q3'] = '%' . self::escapeLike($f['q']) . '%';
         }
-        $clause = $where ? ' WHERE ' . implode(' AND ', $where) : '';
+        return [$where ? ' WHERE ' . implode(' AND ', $where) : '', $params];
+    }
+
+    /** Toutes les annonces correspondant aux filtres, sans pagination (exports CSV / PDF). @return Annonce[] */
+    public function findAll(array $f): array
+    {
+        [$clause, $params] = $this->where($f);
+        $stmt = $this->db->prepare(self::SELECT . $clause . ' ORDER BY a.datePublication DESC');
+        $stmt->execute($params);
+        return array_map(fn(array $r) => new Annonce($r), $stmt->fetchAll());
+    }
+
+    public function search(array $f, int $page, int $perPage): array
+    {
+        [$clause, $params] = $this->where($f);
 
         $count = $this->db->prepare('SELECT COUNT(*) FROM annonce a' . $clause);
         $count->execute($params);

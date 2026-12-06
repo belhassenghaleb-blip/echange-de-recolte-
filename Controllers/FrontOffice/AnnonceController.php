@@ -7,6 +7,7 @@ use Config;
 use Controllers\AnnonceCRUD;
 use Controllers\Auth;
 use Controllers\Controller;
+use Controllers\Export;
 use Controllers\Pdf;
 use Controllers\PropositionCRUD;
 use Controllers\Upload;
@@ -237,6 +238,31 @@ final class AnnonceController extends Controller
         ]);
         $filename = 'annonce-' . $annonce->getIdAnnonce() . '-' . slugify($annonce->getTitre()) . '.pdf';
         Pdf::download($html, $filename);
+    }
+
+    /** Export Excel (CSV) des annonces du membre connecté, et seulement les siennes. */
+    public function mineCsv(): void
+    {
+        Auth::require();
+
+        $rows = array_map(fn(Annonce $a) => [
+            (int) $a->getIdAnnonce(),
+            $a->getTitre(),
+            $a->getCategorie(),
+            $a->getProduit(),
+            Export::number($a->getQuantite()),
+            $a->getUnite(),
+            $a->getEchangeSouhaite(),
+            $a->getLocalisation(),
+            $a->getStatut(),
+            (int) $a->getExtra('nbEnAttente', 0),
+            date_fr($a->getDatePublication()),
+        ], $this->annonces->findByUser(Auth::id()));
+
+        Export::csv('mes-annonces-' . Export::today() . '.csv', [
+            'ID', 'Titre', 'Catégorie', 'Produit', 'Quantité', 'Unité', 'Échange souhaité',
+            'Localisation', 'Statut', 'Propositions en attente', 'Date de publication',
+        ], $rows);
     }
 
     private function findOr404(int $id): Annonce

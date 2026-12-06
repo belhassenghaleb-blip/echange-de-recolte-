@@ -7,6 +7,7 @@ use Config;
 use Controllers\AnnonceCRUD;
 use Controllers\Auth;
 use Controllers\Controller;
+use Controllers\Export;
 use Controllers\PropositionCRUD;
 use Controllers\Upload;
 use Models\Annonce;
@@ -24,18 +25,7 @@ final class AnnonceController extends Controller
     public function index(): void
     {
         Auth::requireAdmin();
-
-        $query = array_filter([
-            'q'         => trim(get_string('q')),
-            'statut'    => get_string('statut'),
-            'categorie' => get_string('categorie'),
-        ], 'strlen');
-        if (isset($query['statut']) && !in_array($query['statut'], Annonce::STATUTS, true)) {
-            unset($query['statut']);
-        }
-        if (isset($query['categorie']) && !in_array($query['categorie'], Config::get('categories'), true)) {
-            unset($query['categorie']);
-        }
+        $query = $this->filters();
 
         $this->render('BackOffice', 'annonces', [
             'title' => 'Annonces', 'currentPage' => 'admin-annonces',
@@ -43,6 +33,32 @@ final class AnnonceController extends Controller
             'query'   => $query,
             'result'  => $this->annonces->search($query, get_page(), 15),
         ]);
+    }
+
+    /** Export Excel (CSV) de toutes les annonces correspondant aux filtres actuels, sans pagination. */
+    public function csv(): void
+    {
+        Auth::requireAdmin();
+
+        $rows = array_map(fn(Annonce $a) => [
+            (int) $a->getIdAnnonce(),
+            $a->getTitre(),
+            $a->getCategorie(),
+            $a->getProduit(),
+            Export::number($a->getQuantite()),
+            $a->getUnite(),
+            $a->getEchangeSouhaite(),
+            $a->getLocalisation(),
+            $a->getStatut(),
+            $a->getNbSignalements(),
+            (string) $a->getExtra('auteurNom', ''),
+            date_fr($a->getDatePublication()),
+        ], $this->annonces->findAll($this->filters()));
+
+        Export::csv('annonces-' . Export::today() . '.csv', [
+            'ID', 'Titre', 'Catégorie', 'Produit', 'Quantité', 'Unité', 'Échange souhaité',
+            'Localisation', 'Statut', 'Signalements', 'Auteur', 'Date de publication',
+        ], $rows);
     }
 
     public function show(): void
@@ -86,5 +102,26 @@ final class AnnonceController extends Controller
         $this->annonces->delete($annonce->getIdAnnonce());
         flash('success', 'Annonce supprimée (ses propositions et signalements aussi).');
         redirect('admin-annonces');
+    }
+
+    /**
+     * Filtres de la liste lus dans l'URL (q, statut, categorie) et vérifiés.
+     * Partagés par index(), csv() et le rapport PDF : la liste et les exports montrent les mêmes annonces.
+     * @return array<string, string>
+     */
+    private function filters(): array
+    {
+        $query = array_filter([
+            'q'         => trim(get_string('q')),
+            'statut'    => get_string('statut'),
+            'categorie' => get_string('categorie'),
+        ], 'strlen');
+        if (isset($query['statut']) && !in_array($query['statut'], Annonce::STATUTS, true)) {
+            unset($query['statut']);
+        }
+        if (isset($query['categorie']) && !in_array($query['categorie'], Config::get('categories'), true)) {
+            unset($query['categorie']);
+        }
+        return $query;
     }
 }

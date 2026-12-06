@@ -16,6 +16,7 @@ return [
     'annonce-delete'       => [FrontOffice\AnnonceController::class, 'delete'],
     'annonce-report'       => [FrontOffice\AnnonceController::class, 'report'],
     'mes-annonces'         => [FrontOffice\AnnonceController::class, 'mine'],
+    'mes-annonces-csv'     => [FrontOffice\AnnonceController::class, 'mineCsv'],
 
     'proposition-create'   => [FrontOffice\PropositionController::class, 'create'],
     'proposition-answer'   => [FrontOffice\PropositionController::class, 'answer'],
@@ -28,6 +29,7 @@ return [
     // ---- Back Office (administrateur)
     'admin'                => [BackOffice\DashboardController::class, 'index'],
     'admin-annonces'       => [BackOffice\AnnonceController::class, 'index'],
+    'admin-annonces-csv'   => [BackOffice\AnnonceController::class, 'csv'],
     'admin-annonce'        => [BackOffice\AnnonceController::class, 'show'],
     'admin-annonce-status' => [BackOffice\AnnonceController::class, 'status'],
     'admin-annonce-delete' => [BackOffice\AnnonceController::class, 'delete'],
