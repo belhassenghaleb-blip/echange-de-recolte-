@@ -7,6 +7,7 @@ use Config;
 use Controllers\AnnonceCRUD;
 use Controllers\Auth;
 use Controllers\Controller;
+use Controllers\Pdf;
 use Controllers\PropositionCRUD;
 use Controllers\Upload;
 use Controllers\Validator;
@@ -78,13 +79,8 @@ final class AnnonceController extends Controller
 
     public function show(): void
     {
-        $annonce = $this->findOr404($this->id($_GET));
-        $isOwner = Auth::check() && Auth::id() === $annonce->getIdUtilisateur();
-
-        // Une annonce signalée est cachée au public (visible par son auteur et l'administrateur).
-        if ($annonce->getStatut() === 'signalée' && !$isOwner && !Auth::isAdmin()) {
-            $this->abort404();
-        }
+        $annonce = $this->findVisibleOr404($this->id($_GET));
+        $isOwner = $this->isOwner($annonce);
 
         $propositions = [];
         if (Auth::check()) {
@@ -224,8 +220,43 @@ final class AnnonceController extends Controller
         ]);
     }
 
+    /** Fiche PDF d'une annonce (lecture seule, mêmes droits que show()). */
+    public function pdf(): void
+    {
+        $annonce = $this->findVisibleOr404($this->id($_GET));
+
+        if (!Pdf::available()) {
+            flash('error', "Export PDF indisponible : lancez « composer install » dans le dossier du projet.");
+            redirect('annonce', ['id' => $annonce->getIdAnnonce()]);
+        }
+
+        $html = $this->capture('FrontOffice', 'annonce', [
+            'annonce'     => $annonce,
+            'photoPath'   => Upload::path($annonce->getPhoto()),  // null si pas de photo ou nom refusé
+            'generatedAt' => Pdf::generatedAt(),
+        ]);
+        $filename = 'annonce-' . $annonce->getIdAnnonce() . '-' . slugify($annonce->getTitre()) . '.pdf';
+        Pdf::download($html, $filename);
+    }
+
     private function findOr404(int $id): Annonce
     {
         return $this->annonces->find($id) ?? $this->abort404();
+    }
+
+    private function isOwner(Annonce $annonce): bool
+    {
+        return Auth::check() && Auth::id() === $annonce->getIdUtilisateur();
+    }
+
+    /** Annonce visible par l'utilisateur actuel, sinon 404 (utilisé par show() et pdf()). */
+    private function findVisibleOr404(int $id): Annonce
+    {
+        $annonce = $this->findOr404($id);
+        // Une annonce signalée est cachée au public (visible par son auteur et l'administrateur).
+        if ($annonce->getStatut() === 'signalée' && !$this->isOwner($annonce) && !Auth::isAdmin()) {
+            $this->abort404();
+        }
+        return $annonce;
     }
 }

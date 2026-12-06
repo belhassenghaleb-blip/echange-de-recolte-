@@ -120,6 +120,21 @@ function photo_url(string $photo): string
     return 'uploads/annonces/' . rawurlencode($photo);
 }
 
+// Texte => « slug » pour un nom de fichier : minuscules, lettres, chiffres et tirets (« Tomates de Béja » => « tomates-de-beja »)
+function slugify(string $text, int $max = 50): string
+{
+    $accents = [
+        'à' => 'a', 'â' => 'a', 'ä' => 'a', 'á' => 'a', 'ã' => 'a', 'ç' => 'c',
+        'é' => 'e', 'è' => 'e', 'ê' => 'e', 'ë' => 'e', 'î' => 'i', 'ï' => 'i', 'í' => 'i',
+        'ô' => 'o', 'ö' => 'o', 'ó' => 'o', 'ù' => 'u', 'û' => 'u', 'ü' => 'u', 'ú' => 'u',
+        'ÿ' => 'y', 'ñ' => 'n', 'œ' => 'oe', 'æ' => 'ae',
+    ];
+    $text = strtr(mb_strtolower($text, 'UTF-8'), $accents);
+    $text = preg_replace('/[^a-z0-9]+/', '-', $text) ?? '';  // tout le reste devient un tiret
+    $text = trim(substr(trim($text, '-'), 0, $max), '-');
+    return $text !== '' ? $text : 'document';
+}
+
 // ---- Google Maps (sans clé API). Dans les vues, toujours afficher le résultat avec e().
 
 // Texte recherché sur la carte : « <lieu>, Tunisie » (ou « Tunisie » si le lieu est vide)

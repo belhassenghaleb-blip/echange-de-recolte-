@@ -28,6 +28,7 @@
             <?= csrf_field() ?><input type="hidden" name="id" value="<?= $annonce->getIdAnnonce() ?>">
             <button class="btn btn-danger" type="submit">Supprimer</button>
         </form>
+        <a class="btn btn-light" href="<?= e(url('annonce-pdf', ['id' => $annonce->getIdAnnonce()])) ?>">📄 Télécharger en PDF</a>
     </div>
 </section>
 

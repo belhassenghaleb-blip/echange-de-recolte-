@@ -58,15 +58,31 @@ final class Upload
         return $name;
     }
 
+    /**
+     * Vrai si $name est un simple nom de fichier du dossier uploads/annonces (protection path traversal).
+     * basename() retire tout chemin : "../config.php" devient "config.php", donc différent => refusé.
+     * Un nom qui commence par un point (.htaccess, .gitkeep) est aussi refusé.
+     */
+    public static function isSafeName(string $name): bool
+    {
+        return $name !== '' && basename($name) === $name && $name[0] !== '.';
+    }
+
+    /** Chemin complet de la photo sur le disque, ou null si le nom est refusé ou si le fichier n'existe pas. */
+    public static function path(string $name): ?string
+    {
+        if (!self::isSafeName($name)) {
+            return null;
+        }
+        $path = realpath(self::dir() . $name); // chemin réel, sans « .. »
+        return $path !== false && is_file($path) ? $path : null;
+    }
+
     /** Supprime une photo, uniquement si son nom est un simple nom de fichier du dossier uploads/annonces. */
     public static function delete(string $name): void
     {
-        // basename() retire tout chemin : "../config.php" devient "config.php", donc différent => refusé
-        if ($name === '' || basename($name) !== $name || $name[0] === '.') {
-            return;
-        }
-        $path = self::dir() . $name;
-        if (is_file($path)) {
+        $path = self::path($name);
+        if ($path !== null) {
             unlink($path);
         }
     }

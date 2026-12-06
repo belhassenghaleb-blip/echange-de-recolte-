@@ -26,6 +26,7 @@ $user = current_user();
         </ul>
 
         <div class="actions">
+            <a class="btn btn-light" href="<?= e(url('annonce-pdf', ['id' => $id])) ?>">📄 Télécharger en PDF</a>
             <?php if ($isOwner): ?>
                 <?php if ($annonce->isActive()): ?>
                     <a class="btn" href="<?= e(url('annonce-edit', ['id' => $id])) ?>">Modifier</a>

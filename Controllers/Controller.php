@@ -18,6 +18,15 @@ abstract class Controller
         require __DIR__ . '/../Views/' . $office . '/layout.php';
     }
 
+    /** HTML d'une vue PDF (Views/<office>/pdf/<view>.php), sans le layout du site. */
+    protected function capture(string $office, string $view, array $vars = []): string
+    {
+        extract($vars, EXTR_SKIP);
+        ob_start();
+        require __DIR__ . '/../Views/' . $office . '/pdf/' . $view . '.php';
+        return (string) ob_get_clean();
+    }
+
     protected function isPost(): bool
     {
         return ($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST';
