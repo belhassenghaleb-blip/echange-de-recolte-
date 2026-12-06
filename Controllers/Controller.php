@@ -20,7 +20,7 @@ abstract class Controller
 
     protected function isPost(): bool
     {
-        return $_SERVER['REQUEST_METHOD'] === 'POST';
+        return ($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST';
     }
 
 
@@ -48,6 +48,14 @@ abstract class Controller
   
     protected function id(array $source, string $key = 'id'): int
     {
-        return (int) ($source[$key] ?? 0);
+        $value = $source[$key] ?? null;
+
+        // Accepte uniquement une chaîne composée de chiffres (ex. "42").
+        // Refuse les tableaux (id[]=5), les négatifs, "5abc", " 5", "", etc.
+        if (!is_string($value) || !ctype_digit($value) || strlen($value) > 10) {
+            return 0;
+        }
+
+        return (int) $value;
     }
 }
