@@ -5,7 +5,6 @@ final class Config
 {
     // Réglages généraux de l'application
     private const SETTINGS = [
-        'dev_login'        => true,   // mettre false quand le Module 1 (Utilisateurs) fournit le vrai login
         'per_page'         => 9,      // annonces par page
         'report_threshold' => 3,      // nombre de signalements avant qu'une annonce devienne « signalée »
         'units'            => ['kg', 'g', 'pièce', 'botte', 'litre', 'sachet'],
@@ -26,6 +25,10 @@ final class Config
         // debug : activé en local, désactivé en ligne avec APP_DEBUG=0
         if ($key === 'debug') {
             return self::env('APP_DEBUG', '1') === '1';
+        }
+        // dev_login : activé en local, désactivé en ligne avec APP_DEV_LOGIN=0
+        if ($key === 'dev_login') {
+            return self::env('APP_DEV_LOGIN', '1') === '1';
         }
         return self::SETTINGS[$key] ?? $default;
     }

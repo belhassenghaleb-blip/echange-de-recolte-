@@ -27,6 +27,23 @@ function redirect(string $page, array $params = []): never
 
 
 
+// Renvoie $_GET[$key] seulement si c'est une chaîne (?q[]=x donne un tableau => $default)
+function get_string(string $key, string $default = ''): string
+{
+    $value = $_GET[$key] ?? null;
+    return is_string($value) ? $value : $default;
+}
+
+// Numéro de page >= 1 : uniquement des chiffres, sinon 1
+function get_page(): int
+{
+    $p = get_string('p', '1');
+    if (!ctype_digit($p) || strlen($p) > 6) {
+        return 1;
+    }
+    return max(1, (int) $p);
+}
+
 function current_user(): ?array
 {
     return $_SESSION['user'] ?? null;

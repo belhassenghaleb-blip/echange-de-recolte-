@@ -26,9 +26,9 @@ final class AnnonceController extends Controller
         Auth::requireAdmin();
 
         $query = array_filter([
-            'q'         => trim((string) ($_GET['q'] ?? '')),
-            'statut'    => (string) ($_GET['statut'] ?? ''),
-            'categorie' => (string) ($_GET['categorie'] ?? ''),
+            'q'         => trim(get_string('q')),
+            'statut'    => get_string('statut'),
+            'categorie' => get_string('categorie'),
         ], 'strlen');
         if (isset($query['statut']) && !in_array($query['statut'], Annonce::STATUTS, true)) {
             unset($query['statut']);
@@ -41,7 +41,7 @@ final class AnnonceController extends Controller
             'title' => 'Annonces', 'currentPage' => 'admin-annonces',
             'filters' => $query + ['q' => '', 'statut' => '', 'categorie' => ''],
             'query'   => $query,
-            'result'  => $this->annonces->search($query, (int) ($_GET['p'] ?? 1), 15),
+            'result'  => $this->annonces->search($query, get_page(), 15),
         ]);
     }
 

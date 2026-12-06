@@ -27,15 +27,15 @@ final class AnnonceController extends Controller
     public function index(): void
     {
         $query = array_filter([
-            'q'            => trim((string) ($_GET['q'] ?? '')),
-            'categorie'    => (string) ($_GET['categorie'] ?? ''),
-            'localisation' => trim((string) ($_GET['localisation'] ?? '')),
+            'q'            => trim(get_string('q')),
+            'categorie'    => get_string('categorie'),
+            'localisation' => trim(get_string('localisation')),
         ], 'strlen');
         if (isset($query['categorie']) && !in_array($query['categorie'], Config::get('categories'), true)) {
             unset($query['categorie']);
         }
 
-        $result = $this->annonces->search($query + ['statut' => 'active'], (int) ($_GET['p'] ?? 1), (int) Config::get('per_page'));
+        $result = $this->annonces->search($query + ['statut' => 'active'], get_page(), (int) Config::get('per_page'));
 
         $this->render('FrontOffice', 'annonces', [
             'title' => 'Annonces', 'currentPage' => 'annonces',
