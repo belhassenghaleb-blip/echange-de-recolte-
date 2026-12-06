@@ -1,7 +1,7 @@
 # GitHub repository setup (Esprit standard)
 
 **Repository name** — format `Esprit-[PI]-[Classe]-[AU]-[NomDuProjet]`:
-`Esprit-PW-2AXX-2026-RacinesDeDemain`  (replace `2AXX` by your class, e.g. `2A12`)
+`Esprit-PW-2A2-2026-RacinesDeDemain`
 
 **Description** (public repo):
 `This project was developed as part of the PW – 2nd Year Engineering Program at Esprit School of Engineering – Tunisia (Academic Year 2026–2027). PHP · MySQL · PDO · MVC`
@@ -21,6 +21,6 @@ The keyword "Esprit School of Engineering" appears in Overview and Academic Cont
 ```bash
 git init && git add . && git commit -m "feat: module Échanges de récoltes (MVC + PDO, front + back office)"
 git branch -M main
-git remote add origin https://github.com/<organisation>/Esprit-PW-2AXX-2026-RacinesDeDemain.git
+git remote add origin https://github.com/<organisation>/Esprit-PW-2A2-2026-RacinesDeDemain.git
 git push -u origin main
 ```

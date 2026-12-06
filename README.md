@@ -8,6 +8,7 @@
 - [Tech Stack](#tech-stack)
 - [Architecture](#architecture)
 - [Database](#database)
+- [Security](#security)
 - [Contributors](#contributors)
 - [Academic Context](#academic-context)
 - [Getting Started](#getting-started)
@@ -36,8 +37,6 @@ This project was developed as part of the **Web Technologies Project (PW) – 2n
 - List / filter / search all announcements, change status, delete (use cases *Gérer les annonces* and *Supprimer annonce signalée*)
 - Announcement detail with every proposal
 
-**Security:** PDO prepared statements, output escaping, CSRF tokens on every POST, MIME-checked uploads, ownership/role checks.
-
 ## Tech Stack
 ### Frontend
 - HTML5, CSS3 (custom stylesheet using the project's *charte graphique*: blue, olive green, terracotta, red, gold, cream)
@@ -45,14 +44,15 @@ This project was developed as part of the **Web Technologies Project (PW) – 2n
 - Template integration pattern from the *Template Integration* workshop (`partials/`, `layout.php`)
 
 ### Backend
-- PHP 8.1+ (no framework), object-oriented, MVC
+- PHP 8.1+ (no framework, `declare(strict_types=1)`), object-oriented, MVC
 - **MySQL / MariaDB** accessed through **PDO** (prepared statements, transactions)
+- Apache 2.4 (XAMPP) for local development
 
 ## Architecture
 PHP MVC. `config.php` lives at the root, outside the MVC folders.
 
 ```
-config.php                     settings + PDO connection (class Config::getConnexion())
+config.php                     settings + PDO connection (class Config::getConnexion()), session start
 index.php                      single entry point  (index.php?page=<key>)
 racines_de_demain.sql          database schema + demo data
 Models/                        entity classes (from the class diagram)
@@ -70,7 +70,7 @@ Controllers/
 Views/
 ├── FrontOffice/               layout.php · partials/ · pages/ · assets/ (css, js)
 └── BackOffice/                layout.php · partials/ · pages/ · assets/ (css, js)
-uploads/annonces/              user photos (git-ignored)
+uploads/annonces/              user photos (git-ignored, except .gitkeep and .htaccess)
 ```
 
 **Class diagram → code.** `Annonce` and `Proposition` follow the project class diagram (same attributes and status values: `active / échangée / signalée`, `en attente / acceptée / refusée`; `Utilisateur 1—0..* Annonce 1—0..* Proposition`). `Utilisateur` belongs to Module 1; it is only read here.
@@ -92,53 +92,66 @@ utilisateur 1 ──< annonce 1 ──< proposition >── 1 utilisateur
 - `INNER JOIN` between `annonce` / `proposition` and `utilisateur` to display the author's name and city.
 - A composite primary key on `signalement (idAnnonce, idUtilisateur)` guarantees one report per member.
 
-## Contributors
-| Name | Role |
-|------|------|
-| Yasmine Neffeti | CEO – Agricultural Economist |
-| Yomna Ghannem | CTO – Technology Lead |
-| Lemis Zmander | Agronomist |
-| Meriam | Rural Innovation Consultant |
-| Youssef Trabelsi | Team member |
-| Belhassen Ghaleb | Team member |
+## Security
+- **SQL injection:** every query uses PDO prepared statements with bound parameters (real prepares, `ATTR_EMULATE_PREPARES = false`); `LIMIT/OFFSET` bound as integers, `ORDER BY` fixed in code, `%` and `_` escaped in `LIKE` searches.
+- **XSS:** every value printed in the views goes through `e()` (`htmlspecialchars`, `ENT_QUOTES`, UTF-8); the JavaScript only uses `textContent`.
+- **CSRF:** a random token (`random_bytes`) in every POST form, checked with `hash_equals()`; state-changing actions accept POST only.
+- **Access control:** `Auth::require()` / `Auth::requireAdmin()` on every protected route, plus ownership checks (a member can only edit/delete their own announcements and answer proposals on them).
+- **File upload:** size limit, extension whitelist, real MIME type detected with `finfo` + `getimagesize()`, random file name, extension taken from the detected MIME type; `uploads/annonces/.htaccess` blocks script execution and directory listing.
+- **Input validation:** server-side `Validator` (required fields, lengths matching the SQL columns, quantity format and range, category/unit whitelists, array parameters rejected).
+- **Sessions & headers:** `HttpOnly` + `SameSite=Lax` cookie (`Secure` on HTTPS), `session.use_strict_mode`, session id regenerated at login; `X-Content-Type-Options`, `X-Frame-Options` and `Referrer-Policy` headers.
 
-Module 5 (Échanges de récoltes): _add your name here_.
+## Contributors
+| Name | Role | Module |
+|------|------|--------|
+| Yasmine Neffeti | CEO – Agricultural Economist | |
+| Yomna Ghannem | CTO – Technology Lead | |
+| Lemis Zmander | Agronomist | |
+| Meriam | Rural Innovation Consultant | |
+| Youssef Trabelsi | Team member | |
+| Belhassen Ghaleb | Team member | Module 5 – Échanges de récoltes |
 
 ## Academic Context
 Developed at **Esprit School of Engineering – Tunisia**
-Web Technologies Project (PW) – 2A | 2026–2027
+Web Technologies Project (PW) – 2A | Class 2A2 | 2026–2027
 
 Contributes to UN SDGs 2 (Zero Hunger), 11 (Sustainable Cities), 12 (Responsible Consumption), 13 (Climate Action) and 15 (Life on Land).
 
 ## Getting Started
 ### Requirements
-PHP 8.1+ with extensions `pdo_mysql`, `mbstring` and `fileinfo` (enabled by default in XAMPP/WAMP) and MySQL / MariaDB.
+[XAMPP](https://www.apachefriends.org/) (Apache + PHP 8.1+ + MySQL/MariaDB + phpMyAdmin). The PHP extensions `pdo_mysql`, `mbstring` and `fileinfo` are enabled by default in XAMPP.
 
-### Installation
-1. Clone the repository:
+### Installation (XAMPP)
+1. **Get the code** into XAMPP's web folder, e.g. `C:\xampp\htdocs\racines-de-demain`:
    ```bash
-   git clone https://github.com/<organisation>/<repository>.git
-   cd <repository>
+   cd C:\xampp\htdocs
+   git clone https://github.com/<organisation>/Esprit-PW-2A2-2026-RacinesDeDemain.git racines-de-demain
    ```
-2. **Create the database:** start MySQL (XAMPP/WAMP), then import `racines_de_demain.sql`
-   (phpMyAdmin → *Importer*, or `mysql -u root < racines_de_demain.sql`). It creates the database `racines_de_demain` with demo data.
-3. **Check the connection settings** in `config.php` (`DB_HOST`, `DB_NAME`, `DB_USER`, `DB_PASS`). Defaults match XAMPP/WAMP (`root`, empty password).
-4. **With XAMPP/WAMP:** put the folder in `htdocs` (XAMPP) or `www` (WAMP), start Apache, then open
-   `http://localhost/<folder>/index.php?page=annonces`.
-5. **Or with PHP's built-in server:**
-   ```bash
-   php -S localhost:8000
-   ```
-   then open <http://localhost:8000/index.php?page=annonces>.
+   (or copy the project folder there).
+2. **Start Apache and MySQL** from the XAMPP Control Panel.
+3. **Create the database:** open <http://localhost/phpmyadmin> → *Importer* → choose `racines_de_demain.sql` → *Exécuter*.
+   It creates the database `racines_de_demain` with demo data. To reset the demo data, import it again.
+4. **Open the site:** <http://localhost/racines-de-demain/index.php?page=annonces>
 
-To reset the demo data, import `racines_de_demain.sql` again.
+### Environment variables
+No configuration is needed on XAMPP: the defaults below are used when a variable is not defined. On a real server, set them (e.g. `SetEnv APP_DEBUG 0` in the Apache configuration, or in the host's dashboard).
+
+| Variable | Default | Role |
+|----------|---------|------|
+| `APP_DEBUG` | `1` | `1` shows error details (local), `0` hides them (production) |
+| `APP_DEV_LOGIN` | `1` | `1` enables the demo login page `dev-login`, `0` disables it (production) |
+| `DB_HOST` | `localhost` | MySQL host |
+| `DB_PORT` | `3306` | MySQL port |
+| `DB_NAME` | `racines_de_demain` | database name |
+| `DB_USER` | `root` | MySQL user |
+| `DB_PASS` | _(empty)_ | MySQL password |
 
 ### Demo accounts
 `index.php?page=dev-login` lets you log in as *Admin Racines* (admin), *Amel Ben Salah*, *Karim Jebali* or *Sonia Mansouri*.
 Back Office: `index.php?page=admin` (admin account).
 
 ### Integrating with the other modules
-- **Module 1 (Utilisateurs):** the real login only has to store `idUtilisateur`, `nom`, `prenom`, `role` in `$_SESSION['user']` (see `Controllers/Auth.php`). Then set `'dev_login' => false` in `config.php`.
+- **Module 1 (Utilisateurs):** the real login only has to store `idUtilisateur`, `nom`, `prenom`, `role` in `$_SESSION['user']` (see `Controllers/Auth.php`). Then disable the demo login with `APP_DEV_LOGIN=0`.
 - **Template:** `Views/FrontOffice/layout.php` and `Views/BackOffice/layout.php` assemble the `partials/` like in the workshop; replace the markup inside `partials/*` and the CSS in each office's `assets/css`, keeping the PHP variables (`$title`, `$currentPage`, `$content`).
 - **AI:** replace the body of `AnnonceController::suggestionsFor()` (FrontOffice) with a call to an AI service.
 
