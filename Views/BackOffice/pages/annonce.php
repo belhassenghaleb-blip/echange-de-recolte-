@@ -10,7 +10,7 @@
         <li><strong>Catégorie / produit :</strong> <?= e($annonce->getCategorie()) ?> / <?= e($annonce->getProduit()) ?></li>
         <li><strong>Quantité :</strong> <?= e(qty($annonce->getQuantite())) ?> <?= e($annonce->getUnite()) ?></li>
         <li><strong>Échange souhaité :</strong> <?= e($annonce->getEchangeSouhaite()) ?></li>
-        <li><strong>Localisation :</strong> <?= e($annonce->getLocalisation()) ?></li>
+        <li><strong>Localisation :</strong> <a class="map-link" href="<?= e(maps_url($annonce->getLocalisation())) ?>" target="_blank" rel="noopener noreferrer" title="Voir sur Google Maps">📍 <?= e($annonce->getLocalisation()) ?></a></li>
         <li><strong>Publiée le :</strong> <?= e(date_fr($annonce->getDatePublication())) ?></li>
         <li><strong>Signalements :</strong> <?= $annonce->getNbSignalements() ?></li>
     </ul>
@@ -29,6 +29,13 @@
             <button class="btn btn-danger" type="submit">Supprimer</button>
         </form>
     </div>
+</section>
+
+<section class="panel">
+    <h2>Localisation</h2>
+    <iframe class="map-frame" src="<?= e(maps_embed_url($annonce->getLocalisation())) ?>"
+            title="<?= e('Carte Google Maps : ' . $annonce->getLocalisation()) ?>"
+            loading="lazy" referrerpolicy="no-referrer"></iframe>
 </section>
 
 <section class="panel">
