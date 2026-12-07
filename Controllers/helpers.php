@@ -115,6 +115,14 @@ function status_badge(string $status): string
     return '<span class="badge badge-' . $class . '">' . e($status) . '</span>';
 }
 
+// Adresse d'un fichier CSS/JS + sa date de modification (« style.css?v=1765050000 ») :
+// dès que le fichier change, l'adresse change, donc le navigateur recharge la nouvelle version.
+function asset(string $path): string
+{
+    $file = __DIR__ . '/../' . $path;
+    return is_file($file) ? $path . '?v=' . filemtime($file) : $path;
+}
+
 function photo_url(string $photo): string
 {
     return 'uploads/annonces/' . rawurlencode($photo);

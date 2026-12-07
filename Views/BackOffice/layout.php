@@ -5,7 +5,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title><?= e($title ?? 'Administration') ?> – Administration</title>
-    <link rel="stylesheet" href="Views/BackOffice/assets/css/admin.css">
+    <link rel="stylesheet" href="<?= e(asset('Views/BackOffice/assets/css/admin.css')) ?>">
 </head>
 <body>
 <?php require __DIR__ . '/partials/sidebar.php'; ?>
@@ -15,6 +15,6 @@
     <?php endforeach; ?>
     <?= $content ?>
 </main>
-<script src="Views/BackOffice/assets/js/admin.js"></script>
+<script src="<?= e(asset('Views/BackOffice/assets/js/admin.js')) ?>"></script>
 </body>
 </html>
