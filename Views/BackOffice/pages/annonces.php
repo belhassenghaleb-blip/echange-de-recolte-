@@ -19,7 +19,8 @@
 </form>
 
 <p class="muted"><?= (int) $result['total'] ?> résultat(s)
-    <a class="btn btn-light" href="<?= e(url('admin-annonces-csv', $query)) ?>">⬇ Exporter en Excel</a></p>
+    <a class="btn btn-light" href="<?= e(url('admin-annonces-csv', $query)) ?>">⬇ Exporter en Excel</a>
+    <a class="btn btn-light" href="<?= e(url('admin-annonces-pdf', $query)) ?>">📄 Rapport PDF</a></p>
 <div class="table-wrap"><table class="table">
     <thead><tr><th>#</th><th>Annonce</th><th>Auteur</th><th>Catégorie</th><th>Signal.</th><th>Statut</th><th>Actions</th></tr></thead>
     <tbody>

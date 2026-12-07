@@ -25,8 +25,9 @@ final class Pdf
      * @param string $html        page HTML complète (déjà échappée avec e())
      * @param string $filename    nom du fichier : lettres, chiffres, tirets + « .pdf »
      * @param string $orientation 'portrait' ou 'landscape'
+     * @param bool   $pageNumbers ajoute « Page X / Y » en bas à droite de chaque page
      */
-    public static function download(string $html, string $filename, string $orientation = 'portrait'): never
+    public static function download(string $html, string $filename, string $orientation = 'portrait', bool $pageNumbers = false): never
     {
         $root = realpath(__DIR__ . '/..'); // dossier du projet
 
@@ -41,6 +42,17 @@ final class Pdf
         $dompdf->loadHtml($html, 'UTF-8');
         $dompdf->setPaper('A4', $orientation === 'landscape' ? 'landscape' : 'portrait');
         $dompdf->render();
+
+        if ($pageNumbers) {
+            // Le CSS counter(pages) n'est pas géré par Dompdf : on écrit le numéro après le calcul des pages.
+            // {PAGE_NUM} et {PAGE_COUNT} sont remplacés par Dompdf ; unités en points (1 px CSS = 0,75 pt).
+            $canvas = $dompdf->getCanvas();
+            $font = $dompdf->getFontMetrics()->getFont('DejaVu Sans');
+            $text = 'Page {PAGE_NUM} / {PAGE_COUNT}';
+            $width = $dompdf->getFontMetrics()->getTextWidth('Page 00 / 00', $font, 8);
+            $canvas->page_text($canvas->get_width() - 22 - $width, $canvas->get_height() - 30, $text, $font, 8, [0.435, 0.416, 0.365]);
+        }
+
         $pdf = (string) $dompdf->output();
 
         // Téléchargement : le navigateur enregistre le fichier au lieu de l'ouvrir dans la page

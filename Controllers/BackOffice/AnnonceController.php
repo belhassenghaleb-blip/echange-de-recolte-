@@ -8,6 +8,7 @@ use Controllers\AnnonceCRUD;
 use Controllers\Auth;
 use Controllers\Controller;
 use Controllers\Export;
+use Controllers\Pdf;
 use Controllers\PropositionCRUD;
 use Controllers\Upload;
 use Models\Annonce;
@@ -59,6 +60,25 @@ final class AnnonceController extends Controller
             'ID', 'Titre', 'Catégorie', 'Produit', 'Quantité', 'Unité', 'Échange souhaité',
             'Localisation', 'Statut', 'Signalements', 'Auteur', 'Date de publication',
         ], $rows);
+    }
+
+    /** Rapport PDF (paysage) de toutes les annonces correspondant aux filtres actuels. */
+    public function pdf(): void
+    {
+        Auth::requireAdmin();
+        $query = $this->filters();
+
+        if (!Pdf::available()) {
+            flash('error', "Export PDF indisponible : lancez « composer install » dans le dossier du projet.");
+            redirect('admin-annonces', $query);
+        }
+
+        $html = $this->capture('BackOffice', 'annonces', [
+            'annonces'    => $this->annonces->findAll($query),
+            'filters'     => $query,
+            'generatedAt' => Pdf::generatedAt(),
+        ]);
+        Pdf::download($html, 'rapport-annonces-' . Export::today() . '.pdf', 'landscape', true);
     }
 
     public function show(): void
