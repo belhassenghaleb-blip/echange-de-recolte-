@@ -22,7 +22,12 @@
                    data-count-url="<?= e(url('notifications-count')) ?>"
                    title="Notifications" aria-label="Notifications : <?= $nonLues ?> non lue(s)">🔔<span
                    class="bell-badge" data-notif-badge<?= $nonLues === 0 ? ' hidden' : '' ?>><?= $nonLues > 99 ? '99+' : $nonLues ?></span></a>
-                <span>👤 <?= e($user['prenom'] . ' ' . $user['nom']) ?></span>
+                <?php $msgNonLus = messages_non_lus(); ?>
+                <a class="bell msg-link <?= $currentPage === 'messages' ? 'active' : '' ?>"
+                   href="<?= e(url('messages')) ?>"
+                   aria-label="Messages : <?= $msgNonLus ?> non lu(s)">💬 Messages<?php if ($msgNonLus > 0): ?><span
+                   class="bell-badge"><?= $msgNonLus > 99 ? '99+' : $msgNonLus ?></span><?php endif; ?></a>
+                <span>👤<?= e($user['prenom'] . ' ' . $user['nom']) ?></span>
                 <form method="post" action="<?= e(url('logout')) ?>">
                     <?= csrf_field() ?>
                     <button class="btn btn-light btn-sm" type="submit">Déconnexion</button>

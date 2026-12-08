@@ -112,6 +112,14 @@ function notifications_non_lues(): int
         : 0;
 }
 
+/** Nombre de messages reçus et non lus du membre connecté (badge « Messages »), 0 pour un visiteur. */
+function messages_non_lus(): int
+{
+    return \Controllers\Auth::check()
+        ? (new \Controllers\ConversationCRUD())->countUnread(\Controllers\Auth::id())
+        : 0;
+}
+
 function qty(float $value): string
 {
     return rtrim(rtrim(number_format($value, 2, ',', ' '), '0'), ',');

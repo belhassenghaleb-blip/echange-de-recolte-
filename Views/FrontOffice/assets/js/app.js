@@ -6,7 +6,7 @@ document.addEventListener('DOMContentLoaded', function () {
         });
     });
 
-    ['annonce-form', 'proposition-form'].forEach(function (id) {
+    ['annonce-form', 'proposition-form', 'message-form'].forEach(function (id) {
         var form = document.getElementById(id);
         if (!form) { return; }
 

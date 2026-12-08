@@ -62,6 +62,19 @@ final class Validator
         return [$err, $v];
     }
 
+    /** Message du chat. @return array{0: array<string,string>, 1: array<string,string>} */
+    public static function message(array $in): array
+    {
+        $err = [];
+        // Un retour à la ligne est envoyé « \r\n » : il compte pour 1 caractère, comme dans le navigateur.
+        $v = ['message' => str_replace("\r\n", "\n", self::field($in, 'message', $err))];
+        if (!isset($err['message']) && $v['message'] === '') {
+            $err['message'] = 'Le message est obligatoire.';
+        }
+        self::length($err, 'message', $v['message'], 1, 1000, 'Le message');
+        return [$err, $v];
+    }
+
     /**
      * Lit un champ du formulaire sans jamais faire (string) sur un tableau.
      * Renvoie la valeur nettoyée (trim), ou '' + une erreur si le champ n'est pas un texte UTF-8.

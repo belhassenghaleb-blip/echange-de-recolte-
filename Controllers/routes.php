@@ -28,6 +28,11 @@ return [
     'notifications-read'   => [FrontOffice\NotificationController::class, 'readAll'],
     'notifications-count'  => [FrontOffice\NotificationController::class, 'count'],
 
+    'messages'             => [FrontOffice\ConversationController::class, 'index'],
+    'conversation'         => [FrontOffice\ConversationController::class, 'show'],
+    'conversation-contact' => [FrontOffice\ConversationController::class, 'contact'],
+    'message-send'         => [FrontOffice\ConversationController::class, 'send'],
+
     'dev-login'            =>[FrontOffice\AuthController::class, 'devLogin'],
     'logout'               => [FrontOffice\AuthController::class, 'logout'],
 

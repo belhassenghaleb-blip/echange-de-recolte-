@@ -26,6 +26,12 @@ $user = current_user();
         </ul>
 
         <div class="actions">
+            <?php if ($user && !$isOwner && $annonce->isActive()): ?>
+                <form method="post" action="<?= e(url('conversation-contact')) ?>">
+                    <?= csrf_field() ?><input type="hidden" name="idAnnonce" value="<?= $id ?>">
+                    <button class="btn" type="submit">💬 Contacter le vendeur</button>
+                </form>
+            <?php endif; ?>
             <a class="btn btn-light" href="<?= e(url('annonce-pdf', ['id' => $id])) ?>">📄 Télécharger en PDF</a>
             <?php if ($isOwner): ?>
                 <?php if ($annonce->isActive()): ?>

@@ -170,6 +170,13 @@ class NotificationCRUD
         return true;
     }
 
+    /** Le membre lit la conversation : sa notification « nouveau_message » devient lue aussi. */
+    public function markConversationRead(int $idConversation, int $idUtilisateur): void
+    {
+        $this->db->prepare('UPDATE notification SET lue = 1 WHERE idConversation = :c AND idUtilisateur = :u AND lue = 0')
+                 ->execute(['c' => $idConversation, 'u' => $idUtilisateur]);
+    }
+
     /** « Tout marquer comme lu ». @return int nombre de notifications passées à lues */
     public function markAllRead(int $idUtilisateur): int
     {
