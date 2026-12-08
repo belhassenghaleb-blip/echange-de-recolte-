@@ -6,6 +6,9 @@ USE racines_de_demain;
 
 SET NAMES utf8mb4;
 
+DROP TABLE IF EXISTS notification;
+DROP TABLE IF EXISTS message;
+DROP TABLE IF EXISTS conversation;
 DROP TABLE IF EXISTS signalement;
 DROP TABLE IF EXISTS proposition;
 DROP TABLE IF EXISTS annonce;
@@ -72,6 +75,63 @@ CREATE TABLE signalement (
         REFERENCES annonce (idAnnonce) ON DELETE CASCADE,
     CONSTRAINT fk_signalement_utilisateur FOREIGN KEY (idUtilisateur)
         REFERENCES utilisateur (idUtilisateur) ON DELETE CASCADE
+) ENGINE=InnoDB;
+
+-- ---- Chat entre membres (voir aussi migrations/001_notifications_chat.sql)
+
+-- Une conversation = UNE annonce + UN membre intéressé ; le vendeur est l'auteur de l'annonce.
+CREATE TABLE conversation (
+    idConversation     INT UNSIGNED NOT NULL AUTO_INCREMENT,
+    idAnnonce          INT UNSIGNED NOT NULL,
+    idMembre           INT UNSIGNED NOT NULL,
+    dateCreation       DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    dateDernierMessage DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (idConversation),
+    UNIQUE KEY uq_conversation_annonce_membre (idAnnonce, idMembre),
+    KEY idx_conversation_membre (idMembre, dateDernierMessage),
+    CONSTRAINT fk_conversation_annonce FOREIGN KEY (idAnnonce)
+        REFERENCES annonce (idAnnonce) ON DELETE CASCADE,
+    CONSTRAINT fk_conversation_membre FOREIGN KEY (idMembre)
+        REFERENCES utilisateur (idUtilisateur) ON DELETE CASCADE
+) ENGINE=InnoDB;
+
+CREATE TABLE message (
+    idMessage      INT UNSIGNED  NOT NULL AUTO_INCREMENT,
+    idConversation INT UNSIGNED  NOT NULL,
+    idExpediteur   INT UNSIGNED  NOT NULL,
+    contenu        VARCHAR(1000) NOT NULL,
+    dateEnvoi      DATETIME      NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    lu             TINYINT(1)    NOT NULL DEFAULT 0,
+    PRIMARY KEY (idMessage),
+    KEY idx_message_conversation (idConversation, idMessage),
+    KEY idx_message_expediteur_date (idExpediteur, dateEnvoi),
+    CONSTRAINT fk_message_conversation FOREIGN KEY (idConversation)
+        REFERENCES conversation (idConversation) ON DELETE CASCADE,
+    CONSTRAINT fk_message_expediteur FOREIGN KEY (idExpediteur)
+        REFERENCES utilisateur (idUtilisateur) ON DELETE CASCADE,
+    CONSTRAINT ck_message_contenu CHECK (CHAR_LENGTH(contenu) BETWEEN 1 AND 1000)
+) ENGINE=InnoDB;
+
+-- ---- Notifications (aucune URL stockée : le lien est reconstruit dans le code)
+CREATE TABLE notification (
+    idNotification   INT UNSIGNED NOT NULL AUTO_INCREMENT,
+    idUtilisateur    INT UNSIGNED NOT NULL,
+    type             ENUM('nouvelle_proposition', 'proposition_acceptee', 'proposition_refusee',
+                          'nouveau_message', 'annonce_signalee') NOT NULL,
+    message          VARCHAR(255) NOT NULL,
+    idAnnonce        INT UNSIGNED NOT NULL,
+    idConversation   INT UNSIGNED NULL,
+    lue              TINYINT(1)   NOT NULL DEFAULT 0,
+    dateNotification DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (idNotification),
+    KEY idx_notification_destinataire (idUtilisateur, lue, dateNotification),
+    KEY idx_notification_conversation (idConversation, idUtilisateur, lue),
+    CONSTRAINT fk_notification_utilisateur FOREIGN KEY (idUtilisateur)
+        REFERENCES utilisateur (idUtilisateur) ON DELETE CASCADE,
+    CONSTRAINT fk_notification_annonce FOREIGN KEY (idAnnonce)
+        REFERENCES annonce (idAnnonce) ON DELETE CASCADE,
+    CONSTRAINT fk_notification_conversation FOREIGN KEY (idConversation)
+        REFERENCES conversation (idConversation) ON DELETE CASCADE
 ) ENGINE=InnoDB;
 
 
