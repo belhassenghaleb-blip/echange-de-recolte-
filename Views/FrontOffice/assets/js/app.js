@@ -74,4 +74,40 @@ document.addEventListener('DOMContentLoaded', function () {
             });
         });
     }
+
+    // ---- Cloche : met à jour le badge rouge toutes les 30 s (seulement si l'onglet est visible).
+    var badge = document.querySelector('[data-notif-badge]');
+    var bell = badge ? badge.closest('a') : null;
+    if (badge && bell && bell.dataset.countUrl) {
+        var timer = null;
+
+        var afficher = function (n) {
+            badge.textContent = n > 99 ? '99+' : String(n);   // textContent : jamais d'innerHTML
+            badge.hidden = n === 0;                            // badge caché s'il n'y a rien de non lu
+            bell.setAttribute('aria-label', 'Notifications : ' + n + ' non lue(s)');
+        };
+
+        var arreter = function () {
+            if (timer !== null) { clearInterval(timer); timer = null; }
+            document.removeEventListener('visibilitychange', surVisibilite);
+        };
+
+        var rafraichir = function () {
+            if (document.visibilityState !== 'visible') { return; }   // onglet caché : on ne fait rien
+            fetch(bell.dataset.countUrl, { credentials: 'same-origin', headers: { 'Accept': 'application/json' } })
+                .then(function (r) {
+                    if (r.status === 401) { arreter(); return null; }   // déconnecté : on arrête
+                    return r.ok ? r.json() : null;
+                })
+                .then(function (data) {
+                    if (data && typeof data.nonLues === 'number') { afficher(data.nonLues); }
+                })
+                .catch(function () { /* réseau coupé : on réessaiera au prochain tour */ });
+        };
+
+        var surVisibilite = function () { rafraichir(); };   // retour sur l'onglet : mise à jour immédiate
+
+        timer = setInterval(rafraichir, 30000);
+        document.addEventListener('visibilitychange', surVisibilite);
+    }
 });

@@ -16,6 +16,12 @@
         </nav>
         <div class="user-box">
             <?php if ($user): ?>
+                <?php $nonLues = notifications_non_lues(); ?>
+                <a class="bell <?= $currentPage === 'notifications' ? 'active' : '' ?>"
+                   href="<?= e(url('notifications')) ?>"
+                   data-count-url="<?= e(url('notifications-count')) ?>"
+                   title="Notifications" aria-label="Notifications : <?= $nonLues ?> non lue(s)">🔔<span
+                   class="bell-badge" data-notif-badge<?= $nonLues === 0 ? ' hidden' : '' ?>><?= $nonLues > 99 ? '99+' : $nonLues ?></span></a>
                 <span>👤 <?= e($user['prenom'] . ' ' . $user['nom']) ?></span>
                 <form method="post" action="<?= e(url('logout')) ?>">
                     <?= csrf_field() ?>

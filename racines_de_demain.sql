@@ -117,7 +117,7 @@ CREATE TABLE notification (
     idNotification   INT UNSIGNED NOT NULL AUTO_INCREMENT,
     idUtilisateur    INT UNSIGNED NOT NULL,
     type             ENUM('nouvelle_proposition', 'proposition_acceptee', 'proposition_refusee',
-                          'nouveau_message', 'annonce_signalee') NOT NULL,
+                          'nouveau_message', 'annonce_signalee', 'nouvelle_annonce') NOT NULL,
     message          VARCHAR(255) NOT NULL,
     idAnnonce        INT UNSIGNED NOT NULL,
     idConversation   INT UNSIGNED NULL,

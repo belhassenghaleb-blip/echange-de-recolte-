@@ -30,6 +30,7 @@ class NotificationCRUD
         'proposition_refusee'  => 'Votre proposition pour « %s » a été refusée.',
         'nouveau_message'      => 'Nouveau message à propos de « %s ».',
         'annonce_signalee'     => 'Votre annonce « %s » a été signalée par plusieurs membres et sera vérifiée.',
+        'nouvelle_annonce'     => 'Nouvelle annonce publiée : « %s ».',
     ];
 
     public function __construct()
@@ -77,6 +78,31 @@ class NotificationCRUD
                      'a'    => $idAnnonce,
                      'c'    => $idConversation,
                  ]);
+    }
+
+    /**
+     * Même notification pour TOUS les membres sauf $exclu (ex. l'auteur d'une nouvelle annonce).
+     * UN SEUL « INSERT … SELECT » : MariaDB crée toutes les lignes d'un coup, sans boucle PHP
+     * (1 requête au lieu d'une par membre), avec la même date NOW() pour tout le monde.
+     * @return int nombre de notifications créées
+     */
+    public function notifyAllExcept(int $exclu, string $type, int $idAnnonce, string $titreAnnonce): int
+    {
+        if (!in_array($type, Notification::TYPES, true) || $type === 'nouveau_message') {
+            throw new InvalidArgumentException('Type de notification invalide pour un envoi à tous : ' . $type);
+        }
+
+        $stmt = $this->db->prepare('INSERT INTO notification (idUtilisateur, type, message, idAnnonce, dateNotification)
+                                    SELECT idUtilisateur, :type, :msg, :a, NOW()
+                                    FROM utilisateur
+                                    WHERE idUtilisateur <> :exclu');
+        $stmt->execute([
+            'type'  => $type,
+            'msg'   => mb_substr(sprintf(self::TEXTES[$type], $titreAnnonce), 0, 255),
+            'a'     => $idAnnonce,
+            'exclu' => $exclu,
+        ]);
+        return $stmt->rowCount();
     }
 
     // ------------------------------------------------------------------ READ

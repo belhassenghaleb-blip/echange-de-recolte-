@@ -168,19 +168,33 @@ class AnnonceCRUD
                     (idUtilisateur, titre, categorie, produit, description, quantite, unite, echangeSouhaite, localisation, photo)
                 VALUES
                     (:u, :titre, :cat, :produit, :descr, :qte, :unite, :echange, :loc, :photo)';
-        $this->db->prepare($sql)->execute([
-            'u'       => $a->getIdUtilisateur(),
-            'titre'   => $a->getTitre(),
-            'cat'     => $a->getCategorie(),
-            'produit' => $a->getProduit(),
-            'descr'   => $a->getDescription(),
-            'qte'     => $a->getQuantite(),
-            'unite'   => $a->getUnite(),
-            'echange' => $a->getEchangeSouhaite(),
-            'loc'     => $a->getLocalisation(),
-            'photo'   => $a->getPhoto(),
-        ]);
-        return (int) $this->db->lastInsertId();
+        // L'annonce et les notifications « nouvelle_annonce » sont dans la MÊME transaction :
+        // si l'une échoue, rien n'est enregistré.
+        $this->db->beginTransaction();
+        try {
+            $this->db->prepare($sql)->execute([
+                'u'       => $a->getIdUtilisateur(),
+                'titre'   => $a->getTitre(),
+                'cat'     => $a->getCategorie(),
+                'produit' => $a->getProduit(),
+                'descr'   => $a->getDescription(),
+                'qte'     => $a->getQuantite(),
+                'unite'   => $a->getUnite(),
+                'echange' => $a->getEchangeSouhaite(),
+                'loc'     => $a->getLocalisation(),
+                'photo'   => $a->getPhoto(),
+            ]);
+            $id = (int) $this->db->lastInsertId();
+
+            // Tous les autres membres sont prévenus (l'auteur est exclu).
+            (new NotificationCRUD())->notifyAllExcept($a->getIdUtilisateur(), 'nouvelle_annonce', $id, $a->getTitre());
+
+            $this->db->commit();
+            return $id;
+        } catch (\Throwable $e) {
+            $this->db->rollBack();
+            throw $e;
+        }
     }
 
 

@@ -23,7 +23,12 @@ return [
     'proposition-cancel'   => [FrontOffice\PropositionController::class, 'cancel'],
     'mes-propositions'     => [FrontOffice\PropositionController::class, 'mine'],
 
-    'dev-login'            => [FrontOffice\AuthController::class, 'devLogin'],
+    'notifications'        => [FrontOffice\NotificationController::class, 'index'],
+    'notification-open'    => [FrontOffice\NotificationController::class, 'open'],
+    'notifications-read'   => [FrontOffice\NotificationController::class, 'readAll'],
+    'notifications-count'  => [FrontOffice\NotificationController::class, 'count'],
+
+    'dev-login'            =>[FrontOffice\AuthController::class, 'devLogin'],
     'logout'               => [FrontOffice\AuthController::class, 'logout'],
 
     // ---- Back Office (administrateur)

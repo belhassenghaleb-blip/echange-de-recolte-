@@ -16,6 +16,7 @@ class Notification extends Entity
         'proposition_refusee',
         'nouveau_message',
         'annonce_signalee',
+        'nouvelle_annonce',
     ];
 
     private const COLUMNS = ['idNotification', 'idUtilisateur', 'type', 'message', 'idAnnonce', 'idConversation', 'lue', 'dateNotification'];

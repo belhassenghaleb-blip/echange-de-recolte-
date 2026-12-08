@@ -94,6 +94,24 @@ function date_fr(string $datetime): string
     return $t ? date('d/m/Y', $t) : '';
 }
 
+/**
+ * Date + heure « 08/12/2026 à 14:05 », EXACTEMENT comme la base l'a renvoyée :
+ * on ne fait que réordonner le texte « 2026-12-08 14:05:00 », sans conversion de fuseau horaire.
+ */
+function datetime_fr(string $datetime): string
+{
+    $d = DateTimeImmutable::createFromFormat('Y-m-d H:i:s', $datetime);
+    return $d ? $d->format('d/m/Y \à H:i') : '';
+}
+
+/** Nombre de notifications non lues du membre connecté (badge de la cloche), 0 pour un visiteur. */
+function notifications_non_lues(): int
+{
+    return \Controllers\Auth::check()
+        ? (new \Controllers\NotificationCRUD())->countUnread(\Controllers\Auth::id())
+        : 0;
+}
+
 function qty(float $value): string
 {
     return rtrim(rtrim(number_format($value, 2, ',', ' '), '0'), ',');
