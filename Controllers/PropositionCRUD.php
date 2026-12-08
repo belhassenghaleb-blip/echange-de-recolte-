@@ -64,25 +64,55 @@ class PropositionCRUD
 
     
 
+    /** Ajoute la proposition ET prévient le propriétaire de l'annonce (même transaction). */
     public function add(Proposition $p): int
     {
-        $this->db->prepare('INSERT INTO proposition (idAnnonce, idUtilisateur, offre, message)
-                            VALUES (:a, :u, :offre, :msg)')
-                 ->execute([
-                     'a'     => $p->getIdAnnonce(),
-                     'u'     => $p->getIdUtilisateur(),
-                     'offre' => $p->getOffre(),
-                     'msg'   => $p->getMessage(),
-                 ]);
-        return (int) $this->db->lastInsertId();
+        $this->db->beginTransaction();
+        try {
+            $this->db->prepare('INSERT INTO proposition (idAnnonce, idUtilisateur, offre, message)
+                                VALUES (:a, :u, :offre, :msg)')
+                     ->execute([
+                         'a'     => $p->getIdAnnonce(),
+                         'u'     => $p->getIdUtilisateur(),
+                         'offre' => $p->getOffre(),
+                         'msg'   => $p->getMessage(),
+                     ]);
+            $id = (int) $this->db->lastInsertId();
+
+            $annonce = $this->annonceInfo($p->getIdAnnonce());
+            (new NotificationCRUD())->notify($annonce['idUtilisateur'], 'nouvelle_proposition', $p->getIdAnnonce(), $annonce['titre']);
+
+            $this->db->commit();
+            return $id;
+        } catch (\Throwable $e) {
+            $this->db->rollBack();
+            throw $e;
+        }
     }
 
    
 
+    /** Refus manuel par le propriétaire + notification à l'auteur de la proposition (même transaction). */
     public function refuse(int $id): void
     {
-        $this->db->prepare("UPDATE proposition SET statut = 'refusée' WHERE idProposition = :id")
-                 ->execute(['id' => $id]);
+        $this->db->beginTransaction();
+        try {
+            $stmt = $this->db->prepare("UPDATE proposition SET statut = 'refusée'
+                                        WHERE idProposition = :id AND statut = 'en attente'");
+            $stmt->execute(['id' => $id]);
+
+            // rowCount() = 1 seulement si la proposition était vraiment en attente :
+            // pas de notification en double si on clique deux fois.
+            $p = $stmt->rowCount() === 1 ? $this->find($id) : null;
+            if ($p !== null) {
+                $annonce = $this->annonceInfo($p->getIdAnnonce());
+                (new NotificationCRUD())->notify($p->getIdUtilisateur(), 'proposition_refusee', $p->getIdAnnonce(), $annonce['titre']);
+            }
+            $this->db->commit();
+        } catch (\Throwable $e) {
+            $this->db->rollBack();
+            throw $e;
+        }
     }
 
  
@@ -90,6 +120,14 @@ class PropositionCRUD
     {
         $this->db->beginTransaction();
         try {
+            // Auteurs des AUTRES propositions en attente : elles vont être refusées automatiquement.
+            // FOR UPDATE verrouille ces lignes jusqu'à la fin de la transaction.
+            $autres = $this->db->prepare("SELECT DISTINCT idUtilisateur FROM proposition
+                                          WHERE idAnnonce = :a AND idProposition <> :id AND statut = 'en attente'
+                                          FOR UPDATE");
+            $autres->execute(['a' => $p->getIdAnnonce(), 'id' => $p->getIdProposition()]);
+            $refuses = array_map('intval', $autres->fetchAll(PDO::FETCH_COLUMN));
+
             $this->db->prepare("UPDATE proposition SET statut = 'acceptée' WHERE idProposition = :id")
                      ->execute(['id' => $p->getIdProposition()]);
             $this->db->prepare("UPDATE proposition SET statut = 'refusée'
@@ -97,6 +135,16 @@ class PropositionCRUD
                      ->execute(['a' => $p->getIdAnnonce(), 'id' => $p->getIdProposition()]);
             $this->db->prepare("UPDATE annonce SET statut = 'échangée' WHERE idAnnonce = :a")
                      ->execute(['a' => $p->getIdAnnonce()]);
+
+            // Notifications dans la MÊME transaction : tout est enregistré, ou rien.
+            $titre = $this->annonceInfo($p->getIdAnnonce())['titre'];
+            $notifications = new NotificationCRUD();
+            $notifications->notify($p->getIdUtilisateur(), 'proposition_acceptee', $p->getIdAnnonce(), $titre);
+            foreach ($refuses as $idAuteur) {
+                if ($idAuteur !== $p->getIdUtilisateur()) {
+                    $notifications->notify($idAuteur, 'proposition_refusee', $p->getIdAnnonce(), $titre);
+                }
+            }
             $this->db->commit();
         } catch (\Throwable $e) {
             $this->db->rollBack();
@@ -109,5 +157,17 @@ class PropositionCRUD
     public function delete(int $id): void
     {
         $this->db->prepare('DELETE FROM proposition WHERE idProposition = :id')->execute(['id' => $id]);
+    }
+
+    /** Propriétaire et titre d'une annonce (pour savoir qui prévenir et quoi écrire). */
+    private function annonceInfo(int $idAnnonce): array
+    {
+        $stmt = $this->db->prepare('SELECT idUtilisateur, titre FROM annonce WHERE idAnnonce = :a');
+        $stmt->execute(['a' => $idAnnonce]);
+        $row = $stmt->fetch();
+        if (!$row) {
+            throw new \RuntimeException('Annonce introuvable.');
+        }
+        return ['idUtilisateur' => (int) $row['idUtilisateur'], 'titre' => (string) $row['titre']];
     }
 }

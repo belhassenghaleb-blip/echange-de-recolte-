@@ -243,9 +243,18 @@ class AnnonceCRUD
             }
             $this->db->prepare('UPDATE annonce SET nbSignalements = nbSignalements + 1 WHERE idAnnonce = :a')
                      ->execute(['a' => $idAnnonce]);
-            $this->db->prepare("UPDATE annonce SET statut = 'signalée'
-                                WHERE idAnnonce = :a AND statut = 'active' AND nbSignalements >= :seuil")
-                     ->execute(['a' => $idAnnonce, 'seuil' => (int) Config::get('report_threshold')]);
+            $passage = $this->db->prepare("UPDATE annonce SET statut = 'signalée'
+                                           WHERE idAnnonce = :a AND statut = 'active' AND nbSignalements >= :seuil");
+            $passage->execute(['a' => $idAnnonce, 'seuil' => (int) Config::get('report_threshold')]);
+
+            // rowCount() = 1 seulement au moment où l'annonce PASSE de « active » à « signalée » :
+            // l'auteur est prévenu une seule fois, dans la même transaction que le signalement.
+            if ($passage->rowCount() === 1) {
+                $stmt = $this->db->prepare('SELECT idUtilisateur, titre FROM annonce WHERE idAnnonce = :a');
+                $stmt->execute(['a' => $idAnnonce]);
+                $annonce = $stmt->fetch();
+                (new NotificationCRUD())->notify((int) $annonce['idUtilisateur'], 'annonce_signalee', $idAnnonce, (string) $annonce['titre']);
+            }
             $this->db->commit();
             return true;
         } catch (\Throwable $e) {
