@@ -22,16 +22,16 @@ final class AuthController extends Controller
             verify_csrf();
             $user = $users->find($this->id($_POST, 'idUtilisateur'));
             if ($user === null) {
-                flash('error', 'Utilisateur inconnu.');
+                flash('error', t('auth.unknown_user'));
                 redirect('dev-login');
             }
             Auth::login($user);
-            flash('success', 'Bienvenue ' . $user->getPrenom() . ' !');
+            flash('success', t('auth.welcome', ['name' => $user->getPrenom()]));
             redirect($user->isAdmin() ? 'admin' : 'annonces');
         }
 
         $this->render('FrontOffice', 'dev_login', [
-            'title' => 'Connexion', 'currentPage' => 'dev-login', 'users' => $users->all(),
+            'title' => t('auth.login'), 'currentPage' => 'dev-login', 'users' => $users->all(),
         ]);
     }
 
@@ -39,7 +39,7 @@ final class AuthController extends Controller
     {
         $this->requirePost();
         Auth::logout();
-        flash('success', 'Vous êtes déconnecté.');
+        flash('success', t('auth.logged_out'));
         redirect('annonces');
     }
 }

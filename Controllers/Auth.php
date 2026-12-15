@@ -49,7 +49,7 @@ final class Auth
     public static function require(): void
     {
         if (!self::check()) {
-            flash('error', 'Connectez-vous pour continuer.');
+            flash('error', t('auth.required'));
             redirect('dev-login');
         }
     }

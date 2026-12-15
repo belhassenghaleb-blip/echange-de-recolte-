@@ -11,8 +11,8 @@ final class ErrorController extends Controller
     {
         http_response_code(404);
         $this->render('FrontOffice', 'erreur', [
-            'title' => 'Page introuvable', 'currentPage' => '',
-            'code' => 404, 'message' => "Cette page n'existe pas ou n'est plus disponible.",
+            'title' => t('error.404_title'), 'currentPage' => '',
+            'code' => 404, 'message' => t('error.404_text'),
         ]);
     }
 
@@ -20,8 +20,8 @@ final class ErrorController extends Controller
     {
         http_response_code(403);
         $this->render('FrontOffice', 'erreur', [
-            'title' => 'Accès refusé', 'currentPage' => '',
-            'code' => 403, 'message' => "Vous n'avez pas le droit d'accéder à cette page.",
+            'title' => t('error.403_title'), 'currentPage' => '',
+            'code' => 403, 'message' => t('error.403_text'),
         ]);
     }
 }

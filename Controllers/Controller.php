@@ -18,6 +18,7 @@ abstract class Controller
         ];
         if ($office === 'FrontOffice') {
             $vars += [
+                'jsTexts'   => lang_js(),
                 'devLogin'  => (bool) config('dev_login'),
                 'nonLues'   => Auth::check() ? (new NotificationCRUD())->countUnread(Auth::id()) : 0,
                 'msgNonLus' => Auth::check() ? (new ConversationCRUD())->countUnread(Auth::id()) : 0,
@@ -49,7 +50,7 @@ abstract class Controller
     {
         if (!$this->isPost()) {
             http_response_code(405);
-            exit('Méthode non autorisée.');
+            exit(e(t('error.method')));
         }
         verify_csrf();
     }

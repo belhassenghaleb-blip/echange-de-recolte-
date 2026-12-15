@@ -1,4 +1,4 @@
-<?php /** @var string $content @var string $lang @var string $dir */ ?>
+<?php /** @var string $content @var string $lang @var string $dir @var string $jsTexts */ ?>
 <!DOCTYPE html>
 <html lang="<?= e($lang) ?>" dir="<?= e($dir) ?>">
 <head>
@@ -18,6 +18,7 @@
     <?= $content ?>
 </main>
 <?php require __DIR__ . '/partials/footer.php'; ?>
+<script type="application/json" id="i18n"><?= $jsTexts ?></script>
 <script src="<?= e(asset('Views/FrontOffice/assets/js/app.js')) ?>"></script>
 </body>
 </html>

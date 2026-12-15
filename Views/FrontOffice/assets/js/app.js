@@ -1,5 +1,13 @@
 // Racines de Demain – Front Office : confirmations + contrôle de saisie côté client
 document.addEventListener('DOMContentLoaded', function () {
+    // Textes traduits, transmis par le layout (clés « js.* » des fichiers lang/*.php)
+    var textes = JSON.parse(document.getElementById('i18n').textContent);
+    var t = function (cle, valeurs) {
+        return (textes[cle] || cle).replace(/:([a-z]+)/g, function (tout, nom) {
+            return valeurs && nom in valeurs ? valeurs[nom] : tout;
+        });
+    };
+
     // Sélecteur de langue : se ferme au clic à côté ou avec Échap
     var langSwitch = document.querySelector('.lang-switch');
     if (langSwitch) {
@@ -28,17 +36,17 @@ document.addEventListener('DOMContentLoaded', function () {
             form.querySelectorAll('input, textarea, select').forEach(function (field) {
                 if (field.type === 'file' || field.type === 'hidden') { return; }
                 var value = field.value.trim();
-                var label = field.dataset.label || 'Ce champ';
+                var label = field.dataset.label || t('field');
                 var message = '';
 
                 if (field.required && value === '') {
-                    message = label + ' est obligatoire.';
+                    message = t('required', { label: label });
                 } else if (value !== '' && field.minLength > 0 && value.length < field.minLength) {
-                    message = label + ' doit contenir au moins ' + field.minLength + ' caractères.';
+                    message = t('min', { label: label, min: field.minLength });
                 } else if (field.maxLength > 0 && value.length > field.maxLength) {
-                    message = label + ' ne doit pas dépasser ' + field.maxLength + ' caractères.';
+                    message = t('max', { label: label, max: field.maxLength });
                 } else if (field.type === 'number' && value !== '' && (Number(value) <= 0 || Number(value) > Number(field.max || Infinity))) {
-                    message = label + ' doit être comprise entre 0 et ' + field.max + '.';
+                    message = t('range', { label: label, max: field.max });
                 }
 
                 if (message) {
@@ -70,7 +78,7 @@ document.addEventListener('DOMContentLoaded', function () {
                 ev.preventDefault();
 
                 frame.src = embed;
-                frame.title = 'Carte Google Maps : ' + link.dataset.lieu;
+                frame.title = t('map_title', { place: link.dataset.lieu });
 
                 places.forEach(function (other) {
                     other.classList.remove('active');
@@ -98,7 +106,7 @@ document.addEventListener('DOMContentLoaded', function () {
         var afficher = function (n) {
             badge.textContent = n > 99 ? '99+' : String(n);   // textContent : jamais d'innerHTML
             badge.hidden = n === 0;                            // badge caché s'il n'y a rien de non lu
-            bell.setAttribute('aria-label', 'Notifications : ' + n + ' non lue(s)');
+            bell.setAttribute('aria-label', t('notifications', { n: n }));
         };
 
         var arreter = function () {
