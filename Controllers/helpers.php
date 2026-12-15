@@ -82,16 +82,28 @@ function verify_csrf(): void
     $expected = $_SESSION['csrf'] ?? null;
     if (!is_string($sent) || $sent === '' || !is_string($expected) || !hash_equals($expected, $sent)) {
         http_response_code(419);
-        exit('Session expirée ou requête invalide. Rechargez la page et réessayez.');
+        exit(e(t('error.csrf')));
     }
 }
 
 
 
+// Date dans le format de la langue : « 15/12/2026 » (français, arabe) ou « 15 Dec 2026 » (anglais)
+function date_format_lang(): string
+{
+    return lang() === 'en' ? 'j M Y' : 'd/m/Y';
+}
+
 function date_fr(string $datetime): string
 {
     $t = strtotime($datetime);
-    return $t ? date('d/m/Y', $t) : '';
+    return $t ? date(date_format_lang(), $t) : '';
+}
+
+/** Date et heure d'un objet date, dans le format de la langue. */
+function datetime_text(DateTimeImmutable $d): string
+{
+    return t('date.at', ['date' => $d->format(date_format_lang()), 'time' => $d->format('H:i')]);
 }
 
 /**
@@ -101,13 +113,20 @@ function date_fr(string $datetime): string
 function datetime_fr(string $datetime): string
 {
     $d = DateTimeImmutable::createFromFormat('Y-m-d H:i:s', $datetime);
-    return $d ? $d->format('d/m/Y \à H:i') : '';
+    return $d ? datetime_text($d) : '';
 }
 
 
+// Quantité sans zéros inutiles : « 1 250,5 » (français, arabe) ou « 1,250.5 » (anglais)
 function qty(float $value): string
 {
-    return rtrim(rtrim(number_format($value, 2, ',', ' '), '0'), ',');
+    // Arabe : espace insécable, sinon les deux parties du nombre s'affichent à l'envers.
+    [$virgule, $milliers] = match (lang()) {
+        'en'    => ['.', ','],
+        'ar'    => [',', "\u{A0}"],
+        default => [',', ' '],
+    };
+    return rtrim(rtrim(number_format($value, 2, $virgule, $milliers), '0'), $virgule);
 }
 
 function category_icon(string $category): string
@@ -123,7 +142,7 @@ function status_badge(string $status): string
         'signalée', 'refusée'   => 'danger',
         default                 => 'wait',
     };
-    return '<span class="badge badge-' . $class . '">' . e($status) . '</span>';
+    return '<span class="badge badge-' . $class . '">' . e(t_value('status', $status)) . '</span>';
 }
 
 // Adresse d'un fichier CSS/JS + sa date de modification (« style.css?v=1765050000 ») :

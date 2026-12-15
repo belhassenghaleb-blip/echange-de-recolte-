@@ -4,6 +4,7 @@ declare(strict_types=1);
 require __DIR__ . '/config.php';
 Config::startSession();
 require __DIR__ . '/Controllers/helpers.php';
+require __DIR__ . '/includes/lang.php';   // langue du visiteur (fr, ar, en) et fonction t()
 
 // En-têtes de sécurité envoyés avec chaque page
 header('X-Content-Type-Options: nosniff');   // le navigateur ne devine pas le type des fichiers
@@ -42,5 +43,5 @@ try {
 } catch (Throwable $e) {
     http_response_code(500);
     error_log($e->getMessage());
-    echo config('debug') ? '<pre>' . e((string) $e) . '</pre>' : 'Une erreur est survenue.';
+    echo config('debug') ? '<pre>' . e((string) $e) . '</pre>' : e(t('error.generic'));
 }
