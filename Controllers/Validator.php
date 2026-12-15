@@ -25,24 +25,24 @@ final class Validator
         ];
 
         // Longueurs = VARCHAR de racines_de_demain.sql = maxlength des formulaires
-        self::length($err, 'titre', $v['titre'], 3, 100, 'Le titre');
+        self::length($err, 'titre', $v['titre'], 3, 100, 'title');
         if (!isset($err['categorie']) && !in_array($v['categorie'], \Config::get('categories'), true)) {
-            $err['categorie'] = 'Choisissez une catégorie valide.';
+            $err['categorie'] = t('form.invalid_category');
         }
-        self::length($err, 'produit', $v['produit'], 2, 60, 'Le produit');
-        self::length($err, 'description', $v['description'], 10, 1000, 'La description');
+        self::length($err, 'produit', $v['produit'], 2, 60, 'product');
+        self::length($err, 'description', $v['description'], 10, 1000, 'description');
         // Uniquement des chiffres, avec au plus 2 décimales (DECIMAL(10,2)) : refuse « 1e5 », « abc », « INF », « -3 »
         if (!isset($err['quantite'])
             && (preg_match('/^\d{1,6}(?:\.\d{1,2})?\z/', $v['quantite']) !== 1
                 || (float) $v['quantite'] <= 0
                 || (float) $v['quantite'] > self::QTE_MAX)) {
-            $err['quantite'] = 'La quantité doit être un nombre entre 0 et 100 000 (2 décimales max).';
+            $err['quantite'] = t('form.invalid_quantity');
         }
         if (!isset($err['unite']) && !in_array($v['unite'], \Config::get('units'), true)) {
-            $err['unite'] = 'Choisissez une unité valide.';
+            $err['unite'] = t('form.invalid_unit');
         }
-        self::length($err, 'echangeSouhaite', $v['echangeSouhaite'], 3, 150, "L'échange souhaité");
-        self::length($err, 'localisation', $v['localisation'], 2, 80, 'La localisation');
+        self::length($err, 'echangeSouhaite', $v['echangeSouhaite'], 3, 150, 'wanted');
+        self::length($err, 'localisation', $v['localisation'], 2, 80, 'location');
 
         return [$err, $v];
     }
@@ -55,9 +55,9 @@ final class Validator
             'offre'   => self::field($in, 'offre', $err),
             'message' => self::field($in, 'message', $err),
         ];
-        self::length($err, 'offre', $v['offre'], 3, 150, 'Votre offre');        // obligatoire, VARCHAR(150)
+        self::length($err, 'offre', $v['offre'], 3, 150, 'offer');              // obligatoire, VARCHAR(150)
         if (!isset($err['message']) && mb_strlen($v['message'], 'UTF-8') > 500) { // facultatif, VARCHAR(500)
-            $err['message'] = 'Le message ne doit pas dépasser 500 caractères.';
+            $err['message'] = t('form.message_max', ['max' => 500]);
         }
         return [$err, $v];
     }
@@ -69,9 +69,9 @@ final class Validator
         // Un retour à la ligne est envoyé « \r\n » : il compte pour 1 caractère, comme dans le navigateur.
         $v = ['message' => str_replace("\r\n", "\n", self::field($in, 'message', $err))];
         if (!isset($err['message']) && $v['message'] === '') {
-            $err['message'] = 'Le message est obligatoire.';
+            $err['message'] = t('form.message_required');
         }
-        self::length($err, 'message', $v['message'], 1, 1000, 'Le message');
+        self::length($err, 'message', $v['message'], 1, 1000, 'message');
         return [$err, $v];
     }
 
@@ -83,12 +83,13 @@ final class Validator
     {
         $value = $in[$key] ?? '';
         if (!is_string($value) || !mb_check_encoding($value, 'UTF-8')) {
-            $err[$key] = 'Champ invalide.';
+            $err[$key] = t('form.invalid_field');
             return '';
         }
         return trim($value);
     }
 
+    /** $label : fin de la clé « label.* » des fichiers de langue (« Le titre »). */
     private static function length(array &$err, string $field, string $value, int $min, int $max, string $label): void
     {
         if (isset($err[$field])) {
@@ -96,7 +97,7 @@ final class Validator
         }
         $len = mb_strlen($value, 'UTF-8');
         if ($len < $min || $len > $max) {
-            $err[$field] = "$label doit contenir entre $min et $max caractères.";
+            $err[$field] = t('form.length', ['label' => t('label.' . $label), 'min' => $min, 'max' => $max]);
         }
     }
 }

@@ -52,6 +52,13 @@ final class Export
         return rtrim(rtrim($text, '0'), ',');
     }
 
+    /** Date « 06/12/2026 », reconnue par Excel : même format dans toutes les langues du site. */
+    public static function date(string $datetime): string
+    {
+        $t = strtotime($datetime);
+        return $t ? date('d/m/Y', $t) : '';
+    }
+
     /** Date du jour (heure de Tunis) pour le nom du fichier, ex. « 2026-12-06 ». */
     public static function today(): string
     {

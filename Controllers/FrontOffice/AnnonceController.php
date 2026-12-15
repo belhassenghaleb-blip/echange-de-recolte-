@@ -39,7 +39,7 @@ final class AnnonceController extends Controller
         $result = $this->annonces->search($query + ['statut' => 'active'], get_page(), (int) Config::get('per_page'));
 
         $this->render('FrontOffice', 'annonces', [
-            'title' => 'Annonces', 'currentPage' => 'annonces',
+            'title' => t('listing.page_title'), 'currentPage' => 'annonces',
             'filters'     => $query + ['q' => '', 'categorie' => '', 'localisation' => ''],
             'query'       => $query,
             'categories'  => Config::get('categories'),
@@ -72,7 +72,7 @@ final class AnnonceController extends Controller
         }
 
         $this->render('FrontOffice', 'carte', [
-            'title' => 'Carte des annonces', 'currentPage' => 'carte',
+            'title' => t('map.title'), 'currentPage' => 'carte',
             'lieux'    => $lieux,
             'selected' => $selected,
         ]);
@@ -120,13 +120,13 @@ final class AnnonceController extends Controller
             }
             if (!$errors) {
                 $id = $this->annonces->add(new Annonce($values + ['idUtilisateur' => Auth::id(), 'photo' => $photo]));
-                flash('success', 'Votre annonce est publiée.');
+                flash('success', t('listing.published'));
                 redirect('annonce', ['id' => $id]);
             }
         }
 
         $this->render('FrontOffice', 'annonce_form', [
-            'title' => 'Publier une annonce', 'currentPage' => 'annonce-create',
+            'title' => t('listing.publish'), 'currentPage' => 'annonce-create',
             'mode' => 'create', 'annonce' => null, 'values' => $values, 'errors' => $errors,
             'categories' => Config::get('categories'), 'units' => Config::get('units'),
         ]);
@@ -140,7 +140,7 @@ final class AnnonceController extends Controller
             $this->abort403();
         }
         if (!$annonce->isActive()) {
-            flash('error', 'Seule une annonce active peut être modifiée.');
+            flash('error', t('listing.only_active_editable'));
             redirect('annonce', ['id' => $annonce->getIdAnnonce()]);
         }
 
@@ -172,13 +172,13 @@ final class AnnonceController extends Controller
                     $annonce->setPhoto($newPhoto);
                 }
                 $this->annonces->update($annonce);
-                flash('success', 'Annonce modifiée.');
+                flash('success', t('listing.updated'));
                 redirect('annonce', ['id' => $annonce->getIdAnnonce()]);
             }
         }
 
         $this->render('FrontOffice', 'annonce_form', [
-            'title' => 'Modifier mon annonce', 'currentPage' => 'mes-annonces',
+            'title' => t('listing.edit_title'), 'currentPage' => 'mes-annonces',
             'mode' => 'edit', 'annonce' => $annonce, 'values' => $values, 'errors' => $errors,
             'categories' => Config::get('categories'), 'units' => Config::get('units'),
         ]);
@@ -194,7 +194,7 @@ final class AnnonceController extends Controller
         }
         Upload::delete($annonce->getPhoto());
         $this->annonces->delete($annonce->getIdAnnonce());
-        flash('success', 'Annonce supprimée.');
+        flash('success', t('listing.deleted'));
         redirect('mes-annonces');
     }
 
@@ -205,11 +205,11 @@ final class AnnonceController extends Controller
         $annonce = $this->findOr404($this->id($_POST));
 
         if ($annonce->getIdUtilisateur() === Auth::id()) {
-            flash('error', 'Vous ne pouvez pas signaler votre propre annonce.');
+            flash('error', t('listing.report_own'));
         } elseif ($this->annonces->report($annonce->getIdAnnonce(), Auth::id())) {
-            flash('success', 'Merci, votre signalement a été enregistré.');
+            flash('success', t('listing.reported'));
         } else {
-            flash('error', 'Vous avez déjà signalé cette annonce.');
+            flash('error', t('listing.already_reported'));
         }
         redirect('annonces');
     }
@@ -218,7 +218,7 @@ final class AnnonceController extends Controller
     {
         Auth::require();
         $this->render('FrontOffice', 'mes_annonces', [
-            'title' => 'Mes annonces', 'currentPage' => 'mes-annonces',
+            'title' => t('nav.my_listings'), 'currentPage' => 'mes-annonces',
             'annonces' => $this->annonces->findByUser(Auth::id()),
         ]);
     }
@@ -229,7 +229,7 @@ final class AnnonceController extends Controller
         $annonce = $this->findVisibleOr404($this->id($_GET));
 
         if (!Pdf::available()) {
-            flash('error', "Export PDF indisponible : lancez « composer install » dans le dossier du projet.");
+            flash('error', t('pdf.unavailable'));
             redirect('annonce', ['id' => $annonce->getIdAnnonce()]);
         }
 
@@ -238,7 +238,7 @@ final class AnnonceController extends Controller
             'photoPath'   => Upload::path($annonce->getPhoto()),  // null si pas de photo ou nom refusé
             'generatedAt' => Pdf::generatedAt(),
         ]);
-        $filename = 'annonce-' . $annonce->getIdAnnonce() . '-' . slugify($annonce->getTitre()) . '.pdf';
+        $filename = t('file.listing') . '-' . $annonce->getIdAnnonce() . '-' . slugify($annonce->getTitre()) . '.pdf';
         Pdf::download($html, $filename);
     }
 
@@ -250,20 +250,21 @@ final class AnnonceController extends Controller
         $rows = array_map(fn(Annonce $a) => [
             (int) $a->getIdAnnonce(),
             $a->getTitre(),
-            $a->getCategorie(),
+            t_value('category', $a->getCategorie()),
             $a->getProduit(),
             Export::number($a->getQuantite()),
-            $a->getUnite(),
+            t_value('unit', $a->getUnite()),
             $a->getEchangeSouhaite(),
             $a->getLocalisation(),
-            $a->getStatut(),
+            t_value('status', $a->getStatut()),
             (int) $a->getExtra('nbEnAttente', 0),
-            date_fr($a->getDatePublication()),
+            Export::date($a->getDatePublication()),
         ], $this->annonces->findByUser(Auth::id()));
 
-        Export::csv('mes-annonces-' . Export::today() . '.csv', [
-            'ID', 'Titre', 'Catégorie', 'Produit', 'Quantité', 'Unité', 'Échange souhaité',
-            'Localisation', 'Statut', 'Propositions en attente', 'Date de publication',
+        Export::csv(t('file.my_listings') . '-' . Export::today() . '.csv', [
+            t('field.id'), t('field.title'), t('field.category'), t('field.product'), t('field.quantity'),
+            t('field.unit'), t('field.wanted'), t('field.location'), t('field.status'), t('field.pending'),
+            t('field.published_on'),
         ], $rows);
     }
 

@@ -195,9 +195,9 @@ function maps_url(string $lieu): string
     return 'https://www.google.com/maps/search/?api=1&query=' . rawurlencode(maps_query($lieu));
 }
 
-// Adresse de la carte intégrée (iframe), zoom limité entre 1 et 20
+// Adresse de la carte intégrée (iframe), zoom limité entre 1 et 20, textes de Google dans la langue du site (hl)
 function maps_embed_url(string $lieu, int $zoom = 11): string
 {
     $zoom = max(1, min(20, $zoom));
-    return 'https://maps.google.com/maps?q=' . rawurlencode(maps_query($lieu)) . '&z=' . $zoom . '&output=embed';
+    return 'https://maps.google.com/maps?q=' . rawurlencode(maps_query($lieu)) . '&z=' . $zoom . '&hl=' . lang() . '&output=embed';
 }

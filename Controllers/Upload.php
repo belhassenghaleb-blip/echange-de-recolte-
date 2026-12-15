@@ -28,24 +28,24 @@ final class Upload
         // 2. Le fichier doit vraiment venir d'un formulaire d'upload (pas d'un chemin inventé)
         $tmp = $file['tmp_name'] ?? '';
         if (!is_string($tmp) || !is_uploaded_file($tmp)) {
-            throw new \InvalidArgumentException("L'envoi de la photo a échoué.");
+            throw new \InvalidArgumentException(t('upload.failed'));
         }
 
         // 3. Taille maximale
         if (!is_int($file['size'] ?? null) || $file['size'] > self::MAX_SIZE || filesize($tmp) > self::MAX_SIZE) {
-            throw new \InvalidArgumentException('La photo dépasse 5 Mo.');
+            throw new \InvalidArgumentException(t('upload.too_big'));
         }
 
         // 4. Extension du nom envoyé : doit être dans la liste autorisée
         $extension = strtolower(pathinfo((string) ($file['name'] ?? ''), PATHINFO_EXTENSION));
         if (!in_array($extension, self::EXTENSIONS, true)) {
-            throw new \InvalidArgumentException('Format non accepté (JPG, PNG ou WebP uniquement).');
+            throw new \InvalidArgumentException(t('upload.bad_format'));
         }
 
         // 5. Vrai type MIME, lu dans le contenu du fichier (pas dans son nom)
         $mime = (new \finfo(FILEINFO_MIME_TYPE))->file($tmp);
         if (!is_string($mime) || !isset(self::TYPES[$mime]) || getimagesize($tmp) === false) {
-            throw new \InvalidArgumentException('Format non accepté (JPG, PNG ou WebP uniquement).');
+            throw new \InvalidArgumentException(t('upload.bad_format'));
         }
         if (!is_dir(self::dir())) {
             mkdir(self::dir(), 0775, true);
@@ -53,7 +53,7 @@ final class Upload
         // 6. Nom aléatoire + extension déduite du type MIME détecté (jamais du nom envoyé)
         $name = bin2hex(random_bytes(16)) . '.' . self::TYPES[$mime];
         if (!move_uploaded_file($tmp, self::dir() . $name)) {
-            throw new \InvalidArgumentException("Impossible d'enregistrer la photo.");
+            throw new \InvalidArgumentException(t('upload.not_saved'));
         }
         return $name;
     }
@@ -90,13 +90,13 @@ final class Upload
     private static function errorMessage(mixed $error): string
     {
         return match ($error) {
-            UPLOAD_ERR_INI_SIZE, UPLOAD_ERR_FORM_SIZE => 'La photo dépasse la taille autorisée (5 Mo).',
-            UPLOAD_ERR_PARTIAL    => "La photo n'a été envoyée qu'en partie. Réessayez.",
-            UPLOAD_ERR_NO_FILE    => "Aucune photo n'a été envoyée.",
-            UPLOAD_ERR_NO_TMP_DIR => 'Erreur serveur : dossier temporaire manquant.',
-            UPLOAD_ERR_CANT_WRITE => "Erreur serveur : impossible d'écrire la photo sur le disque.",
-            UPLOAD_ERR_EXTENSION  => "L'envoi de la photo a été bloqué par le serveur.",
-            default               => "L'envoi de la photo a échoué.",
+            UPLOAD_ERR_INI_SIZE, UPLOAD_ERR_FORM_SIZE => t('upload.over_limit'),
+            UPLOAD_ERR_PARTIAL    => t('upload.partial'),
+            UPLOAD_ERR_NO_FILE    => t('upload.none'),
+            UPLOAD_ERR_NO_TMP_DIR => t('upload.no_tmp'),
+            UPLOAD_ERR_CANT_WRITE => t('upload.no_write'),
+            UPLOAD_ERR_EXTENSION  => t('upload.blocked'),
+            default               => t('upload.failed'),
         };
     }
 }

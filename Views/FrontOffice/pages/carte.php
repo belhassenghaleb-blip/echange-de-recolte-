@@ -1,15 +1,15 @@
 <?php
 /** @var array<int, array{lieu: string, nb: int}> $lieux  @var string $selected */
-$mapTitle = 'Carte Google Maps : ' . ($selected !== '' ? $selected : 'Tunisie');
+$mapTitle = t('js.map_title', ['place' => $selected !== '' ? $selected : t('map.country')]);
 ?>
-<h1>Carte des annonces</h1>
-<p class="muted">Les localisations où des membres proposent des récoltes. Cliquez sur une ville pour la voir sur la carte.</p>
+<h1><?= e(t('map.title')) ?></h1>
+<p class="muted"><?= e(t('map.intro')) ?></p>
 
 <div class="map-layout">
     <aside class="panel map-list">
-        <h2>Localisations</h2>
+        <h2><?= e(t('map.locations')) ?></h2>
         <?php if (!$lieux): ?>
-            <p class="muted">Aucune annonce active pour le moment.</p>
+            <p class="muted"><?= e(t('map.none')) ?></p>
         <?php else: ?>
             <ul>
                 <?php foreach ($lieux as $l): ?>
@@ -20,7 +20,7 @@ $mapTitle = 'Carte Google Maps : ' . ($selected !== '' ? $selected : 'Tunisie');
                            data-lieu="<?= e($l['lieu']) ?>"
                            data-embed="<?= e(maps_embed_url($l['lieu'])) ?>"
                            data-annonces="<?= e(url('annonces', ['localisation' => $l['lieu']])) ?>">
-                            📍 <?= e($l['lieu']) ?> — <?= (int) $l['nb'] ?> annonce<?= $l['nb'] > 1 ? 's' : '' ?>
+                            📍 <?= e($l['lieu']) ?> — <?= e(tn('count.listings', (int) $l['nb'])) ?>
                         </a>
                     </li>
                 <?php endforeach; ?>
@@ -33,7 +33,7 @@ $mapTitle = 'Carte Google Maps : ' . ($selected !== '' ? $selected : 'Tunisie');
                 src="<?= e(maps_embed_url($selected, $selected !== '' ? 11 : 6)) ?>"
                 title="<?= e($mapTitle) ?>" referrerpolicy="no-referrer"></iframe>
         <?php if ($selected !== ''): ?>
-            <p><a id="map-annonces" class="btn" href="<?= e(url('annonces', ['localisation' => $selected])) ?>">Voir les annonces de <span id="map-lieu"><?= e($selected) ?></span></a></p>
+            <p><a id="map-annonces" class="btn" href="<?= e(url('annonces', ['localisation' => $selected])) ?>"><?= t_html('map.see_listings', ['place' => '<span id="map-lieu">' . e($selected) . '</span>']) ?></a></p>
         <?php endif; ?>
     </section>
 </div>

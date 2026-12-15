@@ -82,6 +82,9 @@ document.addEventListener('DOMContentLoaded', function () {
                 if (annoncesLink) { annoncesLink.href = link.dataset.annonces; }
                 if (lieuName) { lieuName.textContent = link.dataset.lieu; }   // textContent : jamais de HTML
                 history.replaceState(null, '', link.href);                     // l'URL garde la ville choisie
+                document.querySelectorAll('.lang-menu a').forEach(function (a) {
+                    a.href = link.href + '&lang=' + a.lang;                    // et le changement de langue aussi
+                });
             });
         });
     }
