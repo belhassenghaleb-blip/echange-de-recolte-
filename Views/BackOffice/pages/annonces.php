@@ -1,51 +1,51 @@
-<h1>Gérer les annonces</h1>
+<h1><?= e(t('admin.manage')) ?></h1>
 <form class="filters" method="get" action="index.php">
     <input type="hidden" name="page" value="admin-annonces">
-    <input type="search" name="q" placeholder="Rechercher…" value="<?= e($filters['q']) ?>">
+    <input type="search" name="q" placeholder="<?= e(t('admin.search')) ?>" value="<?= e($filters['q']) ?>">
     <select name="statut">
-        <option value="">Tous les statuts</option>
+        <option value=""><?= e(t('admin.all_statuses')) ?></option>
         <?php foreach (Models\Annonce::STATUTS as $s): ?>
-            <option value="<?= e($s) ?>" <?= $filters['statut'] === $s ? 'selected' : '' ?>><?= e($s) ?></option>
+            <option value="<?= e($s) ?>" <?= $filters['statut'] === $s ? 'selected' : '' ?>><?= e(t_value('status', $s)) ?></option>
         <?php endforeach; ?>
     </select>
     <select name="categorie">
-        <option value="">Toutes les catégories</option>
+        <option value=""><?= e(t('listing.all_categories')) ?></option>
         <?php foreach ($categories as $c): ?>
-            <option value="<?= e($c) ?>" <?= $filters['categorie'] === $c ? 'selected' : '' ?>><?= e($c) ?></option>
+            <option value="<?= e($c) ?>" <?= $filters['categorie'] === $c ? 'selected' : '' ?>><?= e(t_value('category', $c)) ?></option>
         <?php endforeach; ?>
     </select>
-    <button class="btn" type="submit">Filtrer</button>
-    <a class="btn btn-light" href="<?= e(url('admin-annonces')) ?>">Réinitialiser</a>
+    <button class="btn" type="submit"><?= e(t('common.filter')) ?></button>
+    <a class="btn btn-light" href="<?= e(url('admin-annonces')) ?>"><?= e(t('common.reset')) ?></a>
 </form>
 
-<p class="muted"><?= (int) $result['total'] ?> résultat(s)
-    <a class="btn btn-light" href="<?= e(url('admin-annonces-csv', $query)) ?>">⬇ Exporter en Excel</a>
-    <a class="btn btn-light" href="<?= e(url('admin-annonces-pdf', $query)) ?>">📄 Rapport PDF</a></p>
+<p class="muted"><?= e(tn('count.results', (int) $result['total'])) ?>
+    <a class="btn btn-light" href="<?= e(url('admin-annonces-csv', $query)) ?>"><?= e(t('common.export_excel')) ?></a>
+    <a class="btn btn-light" href="<?= e(url('admin-annonces-pdf', $query)) ?>"><?= e(t('admin.report_pdf')) ?></a></p>
 <div class="table-wrap"><table class="table">
-    <thead><tr><th>#</th><th>Annonce</th><th>Auteur</th><th>Catégorie</th><th>Signal.</th><th>Statut</th><th>Actions</th></tr></thead>
+    <thead><tr><th>#</th><th><?= e(t('field.listing')) ?></th><th><?= e(t('field.author')) ?></th><th><?= e(t('field.category')) ?></th><th><?= e(t('field.reports_short')) ?></th><th><?= e(t('field.status')) ?></th><th><?= e(t('common.actions')) ?></th></tr></thead>
     <tbody>
     <?php foreach ($result['items'] as $a): ?>
         <tr>
             <td><?= $a->getIdAnnonce() ?></td>
             <td><a href="<?= e(url('admin-annonce', ['id' => $a->getIdAnnonce()])) ?>"><?= e($a->getTitre()) ?></a></td>
             <td><?= e($a->getExtra('auteurNom')) ?></td>
-            <td><?= e($a->getCategorie()) ?></td>
+            <td><?= e(t_value('category', $a->getCategorie())) ?></td>
             <td><?= $a->getNbSignalements() ?></td>
             <td>
                 <form class="inline" method="post" action="<?= e(url('admin-annonce-status')) ?>">
                     <?= csrf_field() ?><input type="hidden" name="id" value="<?= $a->getIdAnnonce() ?>"><input type="hidden" name="from" value="list">
                     <select name="statut">
                         <?php foreach (Models\Annonce::STATUTS as $s): ?>
-                            <option value="<?= e($s) ?>" <?= $a->getStatut() === $s ? 'selected' : '' ?>><?= e($s) ?></option>
+                            <option value="<?= e($s) ?>" <?= $a->getStatut() === $s ? 'selected' : '' ?>><?= e(t_value('status', $s)) ?></option>
                         <?php endforeach; ?>
                     </select>
-                    <button class="btn btn-light btn-sm" type="submit">OK</button>
+                    <button class="btn btn-light btn-sm" type="submit"><?= e(t('common.ok')) ?></button>
                 </form>
             </td>
             <td>
-                <form method="post" action="<?= e(url('admin-annonce-delete')) ?>" data-confirm="Supprimer cette annonce et ses propositions ?">
+                <form method="post" action="<?= e(url('admin-annonce-delete')) ?>" data-confirm="<?= e(t('admin.confirm_delete')) ?>">
                     <?= csrf_field() ?><input type="hidden" name="id" value="<?= $a->getIdAnnonce() ?>">
-                    <button class="btn btn-danger btn-sm" type="submit">Supprimer</button>
+                    <button class="btn btn-danger btn-sm" type="submit"><?= e(t('common.delete')) ?></button>
                 </form>
             </td>
         </tr>

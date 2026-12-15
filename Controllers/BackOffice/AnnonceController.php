@@ -29,7 +29,7 @@ final class AnnonceController extends Controller
         $query = $this->filters();
 
         $this->render('BackOffice', 'annonces', [
-            'title' => 'Annonces', 'currentPage' => 'admin-annonces',
+            'title' => t('listing.page_title'), 'currentPage' => 'admin-annonces',
             'filters' => $query + ['q' => '', 'statut' => '', 'categorie' => ''],
             'query'   => $query,
             'categories' => Config::get('categories'),
@@ -45,21 +45,22 @@ final class AnnonceController extends Controller
         $rows = array_map(fn(Annonce $a) => [
             (int) $a->getIdAnnonce(),
             $a->getTitre(),
-            $a->getCategorie(),
+            t_value('category', $a->getCategorie()),
             $a->getProduit(),
             Export::number($a->getQuantite()),
-            $a->getUnite(),
+            t_value('unit', $a->getUnite()),
             $a->getEchangeSouhaite(),
             $a->getLocalisation(),
-            $a->getStatut(),
+            t_value('status', $a->getStatut()),
             $a->getNbSignalements(),
             (string) $a->getExtra('auteurNom', ''),
-            date_fr($a->getDatePublication()),
+            Export::date($a->getDatePublication()),
         ], $this->annonces->findAll($this->filters()));
 
-        Export::csv('annonces-' . Export::today() . '.csv', [
-            'ID', 'Titre', 'Catégorie', 'Produit', 'Quantité', 'Unité', 'Échange souhaité',
-            'Localisation', 'Statut', 'Signalements', 'Auteur', 'Date de publication',
+        Export::csv(t('file.listings') . '-' . Export::today() . '.csv', [
+            t('field.id'), t('field.title'), t('field.category'), t('field.product'), t('field.quantity'),
+            t('field.unit'), t('field.wanted'), t('field.location'), t('field.status'), t('field.reports'),
+            t('field.author'), t('field.published_on'),
         ], $rows);
     }
 
@@ -70,16 +71,16 @@ final class AnnonceController extends Controller
         $query = $this->filters();
 
         if (!Pdf::available()) {
-            flash('error', "Export PDF indisponible : lancez « composer install » dans le dossier du projet.");
+            flash('error', t('pdf.unavailable'));
             redirect('admin-annonces', $query);
         }
 
-        $html = $this->capture('BackOffice', 'annonces', [
+        $html = with_lang(pdf_lang(), fn() => $this->capture('BackOffice', 'annonces', [
             'annonces'    => $this->annonces->findAll($query),
             'filters'     => $query,
             'generatedAt' => Pdf::generatedAt(),
-        ]);
-        Pdf::download($html, 'rapport-annonces-' . Export::today() . '.pdf', 'landscape', true);
+        ]));
+        Pdf::download($html, t('file.report') . '-' . Export::today() . '.pdf', 'landscape', true);
     }
 
     public function show(): void
@@ -103,9 +104,9 @@ final class AnnonceController extends Controller
 
         if (in_array($statut, Annonce::STATUTS, true)) {
             $this->annonces->updateStatus($annonce->getIdAnnonce(), $statut);
-            flash('success', 'Statut mis à jour.');
+            flash('success', t('admin.status_updated'));
         } else {
-            flash('error', 'Statut invalide.');
+            flash('error', t('admin.status_invalid'));
         }
         if (($_POST['from'] ?? '') === 'detail') {
             redirect('admin-annonce', ['id' => $annonce->getIdAnnonce()]);
@@ -121,7 +122,7 @@ final class AnnonceController extends Controller
 
         Upload::delete($annonce->getPhoto());
         $this->annonces->delete($annonce->getIdAnnonce());
-        flash('success', 'Annonce supprimée (ses propositions et signalements aussi).');
+        flash('success', t('admin.deleted'));
         redirect('admin-annonces');
     }
 

@@ -15,7 +15,7 @@ final class DashboardController extends Controller
         $annonces = new AnnonceCRUD();
 
         $this->render('BackOffice', 'dashboard', [
-            'title' => 'Tableau de bord', 'currentPage' => 'admin',
+            'title' => t('admin.dashboard'), 'currentPage' => 'admin',
             'stats'       => $annonces->stats(),
             'moderation'  => $annonces->search(['statut' => 'signalée'], 1, 20)['items'],
             'topProducts' => $annonces->topProducts(5),

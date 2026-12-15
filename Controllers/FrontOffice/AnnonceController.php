@@ -233,11 +233,11 @@ final class AnnonceController extends Controller
             redirect('annonce', ['id' => $annonce->getIdAnnonce()]);
         }
 
-        $html = $this->capture('FrontOffice', 'annonce', [
+        $html = with_lang(pdf_lang(), fn() => $this->capture('FrontOffice', 'annonce', [
             'annonce'     => $annonce,
             'photoPath'   => Upload::path($annonce->getPhoto()),  // null si pas de photo ou nom refusé
             'generatedAt' => Pdf::generatedAt(),
-        ]);
+        ]));
         $filename = t('file.listing') . '-' . $annonce->getIdAnnonce() . '-' . slugify($annonce->getTitre()) . '.pdf';
         Pdf::download($html, $filename);
     }

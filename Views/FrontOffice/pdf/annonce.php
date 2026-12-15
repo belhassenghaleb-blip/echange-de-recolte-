@@ -2,7 +2,7 @@
 /** Fiche PDF d'une annonce. @var Models\Annonce $annonce  @var ?string $photoPath  @var string $generatedAt */
 ?>
 <!DOCTYPE html>
-<html lang="fr">
+<html lang="<?= e(lang()) ?>">
 <head>
 <meta charset="UTF-8">
 <title><?= e($annonce->getTitre()) ?></title>
@@ -34,34 +34,36 @@
 </head>
 <body>
 <header>
-    <div class="brand">Racines de Demain</div>
-    <div class="module">Échanges de récoltes – fiche annonce n° <?= (int) $annonce->getIdAnnonce() ?></div>
+    <div class="brand"><?= e(t('site.name')) ?></div>
+    <div class="module"><?= e(t('pdf.sheet', ['module' => t('site.module'), 'id' => (int) $annonce->getIdAnnonce()])) ?></div>
 </header>
 
-<footer>Racines de Demain – généré le <?= e($generatedAt) ?></footer>
+<footer><?= e(t('pdf.generated', ['site' => t('site.name'), 'date' => $generatedAt])) ?></footer>
 
 <main>
     <h1><?= e($annonce->getTitre()) ?></h1>
-    <span class="tag"><?= e($annonce->getCategorie()) ?></span>
-    <span class="statut"><?= e($annonce->getStatut()) ?></span>
-    <p class="meta">Publiée le <?= e(date_fr($annonce->getDatePublication())) ?>
-        par <strong><?= e($annonce->getExtra('auteurNom')) ?></strong></p>
+    <span class="tag"><?= e(t_value('category', $annonce->getCategorie())) ?></span>
+    <span class="statut"><?= e(t_value('status', $annonce->getStatut())) ?></span>
+    <p class="meta"><?= t_html('listing.published_by', [
+        'date'   => e(date_fr($annonce->getDatePublication())),
+        'author' => '<strong>' . e($annonce->getExtra('auteurNom')) . '</strong>',
+    ]) ?></p>
 
     <?php if ($photoPath !== null): ?>
         <div class="photo"><img src="<?= e($photoPath) ?>" alt="<?= e($annonce->getTitre()) ?>"></div>
     <?php endif; ?>
 
-    <h2>Informations</h2>
+    <h2><?= e(t('pdf.info')) ?></h2>
     <table class="facts">
-        <tr><th>Produit</th><td><?= e($annonce->getProduit()) ?></td></tr>
-        <tr><th>Quantité</th><td><?= e(qty($annonce->getQuantite())) ?> <?= e($annonce->getUnite()) ?></td></tr>
-        <tr><th>Échange souhaité</th><td><?= e($annonce->getEchangeSouhaite()) ?></td></tr>
-        <tr><th>Localisation</th><td><?= e($annonce->getLocalisation()) ?></td></tr>
-        <tr><th>Auteur</th><td><?= e($annonce->getExtra('auteurNom')) ?></td></tr>
-        <tr><th>Date de publication</th><td><?= e(date_fr($annonce->getDatePublication())) ?></td></tr>
+        <tr><th><?= e(t('field.product')) ?></th><td><?= e($annonce->getProduit()) ?></td></tr>
+        <tr><th><?= e(t('field.quantity')) ?></th><td><?= e(qty($annonce->getQuantite())) ?> <?= e(t_value('unit', $annonce->getUnite())) ?></td></tr>
+        <tr><th><?= e(t('field.wanted')) ?></th><td><?= e($annonce->getEchangeSouhaite()) ?></td></tr>
+        <tr><th><?= e(t('field.location')) ?></th><td><?= e($annonce->getLocalisation()) ?></td></tr>
+        <tr><th><?= e(t('field.author')) ?></th><td><?= e($annonce->getExtra('auteurNom')) ?></td></tr>
+        <tr><th><?= e(t('field.published_on')) ?></th><td><?= e(date_fr($annonce->getDatePublication())) ?></td></tr>
     </table>
 
-    <h2>Description</h2>
+    <h2><?= e(t('field.description')) ?></h2>
     <div class="description"><?= nl2br(e($annonce->getDescription())) ?></div>
 </main>
 </body>

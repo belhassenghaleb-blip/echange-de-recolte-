@@ -3,13 +3,14 @@
  * Rapport PDF (paysage) des annonces filtrées.
  * @var Models\Annonce[] $annonces  @var array<string, string> $filters  @var string $generatedAt
  */
-$labels = ['q' => 'Recherche', 'statut' => 'Statut', 'categorie' => 'Catégorie'];
+$labels = ['q' => t('pdf.search'), 'statut' => t('field.status'), 'categorie' => t('field.category')];
+$groupes = ['statut' => 'status', 'categorie' => 'category'];   // valeurs traduites ; la recherche reste telle quelle
 ?>
 <!DOCTYPE html>
-<html lang="fr">
+<html lang="<?= e(lang()) ?>">
 <head>
 <meta charset="UTF-8">
-<title>Rapport des annonces</title>
+<title><?= e(t('pdf.report_title')) ?></title>
 <style>
     /* Charte graphique : olive #556b2f, terracotta #c0623b, crème #faf5e8, ligne #e4dcc6 */
     @page { margin: 80px 30px 55px 30px; }
@@ -35,22 +36,25 @@ $labels = ['q' => 'Recherche', 'statut' => 'Statut', 'categorie' => 'Catégorie'
 </head>
 <body>
 <header>
-    <div class="brand">Racines de Demain</div>
-    <div class="module">Échanges de récoltes – Back Office</div>
+    <div class="brand"><?= e(t('site.name')) ?></div>
+    <div class="module"><?= e(t('pdf.back_office', ['module' => t('site.module')])) ?></div>
 </header>
 
-<footer>Racines de Demain – généré le <?= e($generatedAt) ?></footer>
+<footer><?= e(t('pdf.generated', ['site' => t('site.name'), 'date' => $generatedAt])) ?></footer>
 
 <main>
-    <h1>Rapport des annonces</h1>
+    <h1><?= e(t('pdf.report_title')) ?></h1>
     <div class="summary">
-        <strong>Total : <?= count($annonces) ?> annonce<?= count($annonces) > 1 ? 's' : '' ?></strong>
-        &nbsp;·&nbsp; Généré le <?= e($generatedAt) ?>
-        &nbsp;·&nbsp; Filtres :
+        <strong><?= e(t('pdf.total', ['count' => tn('count.listings', count($annonces))])) ?></strong>
+        &nbsp;·&nbsp; <?= e(t('pdf.generated_short', ['date' => $generatedAt])) ?>
+        &nbsp;·&nbsp; <?= e(t('pdf.filters')) ?>
         <?php if (!$filters): ?>
-            aucun (toutes les annonces)
+            <?= e(t('pdf.no_filter')) ?>
         <?php else: ?>
-            <?php $parts = []; foreach ($filters as $key => $value) { $parts[] = ($labels[$key] ?? $key) . ' = « ' . $value . ' »'; } ?>
+            <?php $parts = []; foreach ($filters as $key => $value) {
+                $texte = isset($groupes[$key]) ? t_value($groupes[$key], $value) : $value;
+                $parts[] = t('pdf.filter', ['name' => $labels[$key] ?? $key, 'value' => $texte]);
+            } ?>
             <?= e(implode(', ', $parts)) ?>
         <?php endif; ?>
     </div>
@@ -58,25 +62,26 @@ $labels = ['q' => 'Recherche', 'statut' => 'Statut', 'categorie' => 'Catégorie'
     <table>
         <thead>
         <tr>
-            <th>ID</th><th>Titre</th><th>Catégorie</th><th>Produit</th><th class="num">Quantité</th>
-            <th>Échange souhaité</th><th>Localisation</th><th>Statut</th><th class="num">Signal.</th>
-            <th>Auteur</th><th>Date</th>
+            <th><?= e(t('field.id')) ?></th><th><?= e(t('field.title')) ?></th><th><?= e(t('field.category')) ?></th>
+            <th><?= e(t('field.product')) ?></th><th class="num"><?= e(t('field.quantity')) ?></th>
+            <th><?= e(t('field.wanted')) ?></th><th><?= e(t('field.location')) ?></th><th><?= e(t('field.status')) ?></th>
+            <th class="num"><?= e(t('field.reports_short')) ?></th><th><?= e(t('field.author')) ?></th><th><?= e(t('common.date')) ?></th>
         </tr>
         </thead>
         <tbody>
         <?php if (!$annonces): ?>
-            <tr><td colspan="11" class="empty">Aucune annonce ne correspond à ces filtres.</td></tr>
+            <tr><td colspan="11" class="empty"><?= e(t('pdf.none_found')) ?></td></tr>
         <?php endif; ?>
         <?php foreach ($annonces as $a): ?>
             <tr>
                 <td><?= (int) $a->getIdAnnonce() ?></td>
                 <td><?= e($a->getTitre()) ?></td>
-                <td><?= e($a->getCategorie()) ?></td>
+                <td><?= e(t_value('category', $a->getCategorie())) ?></td>
                 <td><?= e($a->getProduit()) ?></td>
-                <td class="num"><?= e(qty($a->getQuantite())) ?> <?= e($a->getUnite()) ?></td>
+                <td class="num"><?= e(qty($a->getQuantite())) ?> <?= e(t_value('unit', $a->getUnite())) ?></td>
                 <td><?= e($a->getEchangeSouhaite()) ?></td>
                 <td><?= e($a->getLocalisation()) ?></td>
-                <td><?= e($a->getStatut()) ?></td>
+                <td><?= e(t_value('status', $a->getStatut())) ?></td>
                 <td class="num"><?= (int) $a->getNbSignalements() ?></td>
                 <td><?= e($a->getExtra('auteurNom')) ?></td>
                 <td><?= e(date_fr($a->getDatePublication())) ?></td>

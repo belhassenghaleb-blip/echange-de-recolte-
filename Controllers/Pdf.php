@@ -15,10 +15,10 @@ final class Pdf
         return class_exists(Dompdf::class);
     }
 
-    /** Date et heure de génération, à l'heure de Tunis (ex. « 06/12/2026 à 21:57 »). */
+    /** Date et heure de génération, à l'heure de Tunis, dans la langue actuelle (ex. « 06/12/2026 à 21:57 »). */
     public static function generatedAt(): string
     {
-        return (new \DateTimeImmutable('now', new \DateTimeZone('Africa/Tunis')))->format('d/m/Y à H:i');
+        return datetime_text(new \DateTimeImmutable('now', new \DateTimeZone('Africa/Tunis')));
     }
 
     /**
@@ -48,8 +48,9 @@ final class Pdf
             // {PAGE_NUM} et {PAGE_COUNT} sont remplacés par Dompdf ; unités en points (1 px CSS = 0,75 pt).
             $canvas = $dompdf->getCanvas();
             $font = $dompdf->getFontMetrics()->getFont('DejaVu Sans');
-            $text = 'Page {PAGE_NUM} / {PAGE_COUNT}';
-            $width = $dompdf->getFontMetrics()->getTextWidth('Page 00 / 00', $font, 8);
+            $page = with_lang(pdf_lang(), fn() => t('pdf.page'));
+            $text = $page . ' {PAGE_NUM} / {PAGE_COUNT}';
+            $width = $dompdf->getFontMetrics()->getTextWidth($page . ' 00 / 00', $font, 8);
             $canvas->page_text($canvas->get_width() - 22 - $width, $canvas->get_height() - 30, $text, $font, 8, [0.435, 0.416, 0.365]);
         }
 
