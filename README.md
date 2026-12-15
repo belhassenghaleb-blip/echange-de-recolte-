@@ -30,22 +30,28 @@ This project was developed as part of the **Web Technologies Project (PW) – 2n
 - Answer proposals: **accepting** one marks the announcement as *échangée* and automatically refuses the other pending proposals (one SQL transaction)
 - Report an announcement (one report per member); it is hidden from the public after 3 reports (`report_threshold`)
 - "Mes annonces" and "Mes propositions" dashboards
+- **Messages** between an interested member and the author of an announcement (one conversation per member per announcement, with a per-minute sending limit against spam)
+- **Notifications** (new proposal, accepted / refused proposal, new message, reported announcement, new announcement), with a bell counter refreshed every 30 seconds
+- **Map** of the announcements by city (Google Maps)
+- Exports: PDF sheet of an announcement, CSV (Excel) file of your own announcements
 - Client-side + server-side input validation (*contrôle de saisie*)
 
 **Back Office (admin)**
 - Dashboard: counters, announcements waiting for moderation, most-published products
 - List / filter / search all announcements, change status, delete (use cases *Gérer les annonces* and *Supprimer annonce signalée*)
 - Announcement detail with every proposal
+- Exports of the filtered list: CSV (Excel) and PDF report
 
 ## Tech Stack
 ### Frontend
 - HTML5, CSS3 (custom stylesheet using the project's *charte graphique*: blue, olive green, terracotta, red, gold, cream)
-- Vanilla JavaScript (form validation, confirmations)
+- Vanilla JavaScript (form validation, confirmations, notification counter, map)
 - Template integration pattern from the *Template Integration* workshop (`partials/`, `layout.php`)
 
 ### Backend
 - PHP 8.1+ (no framework, `declare(strict_types=1)`), object-oriented, MVC
 - **MySQL / MariaDB** accessed through **PDO** (prepared statements, transactions)
+- **Dompdf** (installed with Composer) for the PDF exports
 - Apache 2.4 (XAMPP) for local development
 
 ## Architecture
@@ -55,42 +61,59 @@ PHP MVC. `config.php` lives at the root, outside the MVC folders.
 config.php                     settings + PDO connection (class Config::getConnexion()), session start
 index.php                      single entry point  (index.php?page=<key>)
 racines_de_demain.sql          database schema + demo data
+migrations/                    SQL scripts to update a database created before messages and notifications
+composer.json                  PHP libraries (Dompdf), installed in vendor/ (git-ignored)
 Models/                        entity classes (from the class diagram)
 ├── Entity.php                 abstract base class (inheritance, read-only array access for the views)
 ├── Annonce.php                private properties + constructor + getters / setters
 ├── Proposition.php
+├── Conversation.php
+├── Message.php
+├── Notification.php
 └── Utilisateur.php            read-only (belongs to Module 1)
 Controllers/
 ├── AnnonceCRUD.php            CRUD of Annonce      (PDO: create / read / update / delete + search, report, stats)
 ├── PropositionCRUD.php        CRUD of Proposition  (+ accept in a transaction)
+├── ConversationCRUD.php       conversations and their messages
+├── NotificationCRUD.php       notifications of the members
 ├── UtilisateurCRUD.php        read-only access to users
-├── Controller.php  Auth.php  Upload.php  Validator.php  helpers.php  routes.php
-├── FrontOffice/               AnnonceController · PropositionController · AuthController · ErrorController
+├── Controller.php             base class: render() gives the views all the data they display
+├── Auth.php  Upload.php  Validator.php  Export.php  Pdf.php  helpers.php  routes.php
+├── FrontOffice/               AnnonceController · PropositionController · ConversationController ·
+│                              NotificationController · AuthController · ErrorController
 └── BackOffice/                DashboardController · AnnonceController
 Views/
-├── FrontOffice/               layout.php · partials/ · pages/ · assets/ (css, js)
-└── BackOffice/                layout.php · partials/ · pages/ · assets/ (css, js)
+├── FrontOffice/               layout.php · partials/ · pages/ · pdf/ · assets/ (css, js)
+└── BackOffice/                layout.php · partials/ · pages/ · pdf/ · assets/ (css, js)
 uploads/annonces/              user photos (git-ignored, except .gitkeep and .htaccess)
 ```
 
 **Class diagram → code.** `Annonce` and `Proposition` follow the project class diagram (same attributes and status values: `active / échangée / signalée`, `en attente / acceptée / refusée`; `Utilisateur 1—0..* Annonce 1—0..* Proposition`). `Utilisateur` belongs to Module 1; it is only read here.
 
-**OOP concepts used:** classes and objects, constructors, encapsulation (private properties), getters / setters, inheritance (`Entity` → `Annonce`, `Proposition`, `Utilisateur`), `final` classes, namespaces and autoloading.
+**OOP concepts used:** classes and objects, constructors, encapsulation (private properties), getters / setters, inheritance (`Entity` → `Annonce`, `Proposition`, `Conversation`, `Message`, `Notification`, `Utilisateur`), `final` classes, namespaces and autoloading.
 
 **Use cases covered:** Consulter les annonces (+ Suggestion IA), Faire une proposition, Publier une annonce, Répondre à une proposition, Signaler une annonce, Gérer les annonces, Supprimer annonce signalée.
 
 ## Database
-Four tables: `utilisateur`, `annonce`, `proposition`, `signalement`.
+Seven tables: `utilisateur`, `annonce`, `proposition`, `signalement`, `conversation`, `message`, `notification`.
 
 ```
 utilisateur 1 ──< annonce 1 ──< proposition >── 1 utilisateur
                      │
-                     └──< signalement >── 1 utilisateur
+                     ├──< signalement >── 1 utilisateur
+                     │
+                     └──< conversation >── 1 utilisateur (interested member)
+                               │
+                               └──< message >── 1 utilisateur (sender)
+
+utilisateur 1 ──< notification (about one annonce, optionally one conversation)
 ```
 
-- Foreign keys with `ON DELETE CASCADE`: deleting an announcement removes its proposals and reports.
+- Foreign keys with `ON DELETE CASCADE`: deleting an announcement removes its proposals, reports, conversations, messages and notifications.
 - `INNER JOIN` between `annonce` / `proposition` and `utilisateur` to display the author's name and city.
 - A composite primary key on `signalement (idAnnonce, idUtilisateur)` guarantees one report per member.
+- A unique key on `conversation (idAnnonce, idMembre)` guarantees one conversation per member per announcement.
+- A database created before messages and notifications existed can be updated without losing data by running the scripts of `migrations/` in order.
 
 ## Security
 - **SQL injection:** every query uses PDO prepared statements with bound parameters (real prepares, `ATTR_EMULATE_PREPARES = false`); `LIMIT/OFFSET` bound as integers, `ORDER BY` fixed in code, `%` and `_` escaped in `LIKE` searches.

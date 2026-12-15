@@ -10,7 +10,7 @@
     <input type="search" name="q" placeholder="Rechercher un produit…" value="<?= e($filters['q']) ?>">
     <select name="categorie">
         <option value="">Toutes les catégories</option>
-        <?php foreach (config('categories') as $c): ?>
+        <?php foreach ($categories as $c): ?>
             <option value="<?= e($c) ?>" <?= $filters['categorie'] === $c ? 'selected' : '' ?>><?= e(ucfirst($c)) ?></option>
         <?php endforeach; ?>
     </select>

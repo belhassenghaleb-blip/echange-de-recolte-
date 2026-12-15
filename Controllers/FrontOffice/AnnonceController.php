@@ -42,6 +42,7 @@ final class AnnonceController extends Controller
             'title' => 'Annonces', 'currentPage' => 'annonces',
             'filters'     => $query + ['q' => '', 'categorie' => '', 'localisation' => ''],
             'query'       => $query,
+            'categories'  => Config::get('categories'),
             'result'      => $result,
             'suggestions' => Auth::check() ? $this->suggestionsFor(Auth::id()) : [],
         ]);
@@ -127,6 +128,7 @@ final class AnnonceController extends Controller
         $this->render('FrontOffice', 'annonce_form', [
             'title' => 'Publier une annonce', 'currentPage' => 'annonce-create',
             'mode' => 'create', 'annonce' => null, 'values' => $values, 'errors' => $errors,
+            'categories' => Config::get('categories'), 'units' => Config::get('units'),
         ]);
     }
 
@@ -178,6 +180,7 @@ final class AnnonceController extends Controller
         $this->render('FrontOffice', 'annonce_form', [
             'title' => 'Modifier mon annonce', 'currentPage' => 'mes-annonces',
             'mode' => 'edit', 'annonce' => $annonce, 'values' => $values, 'errors' => $errors,
+            'categories' => Config::get('categories'), 'units' => Config::get('units'),
         ]);
     }
 

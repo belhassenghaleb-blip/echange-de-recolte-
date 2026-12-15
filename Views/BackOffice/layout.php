@@ -10,7 +10,7 @@
 <body>
 <?php require __DIR__ . '/partials/sidebar.php'; ?>
 <main class="content">
-    <?php foreach (consume_flashes() as $m): ?>
+    <?php foreach ($flashes as $m): ?>
         <div class="alert alert-<?= e($m['type']) ?>"><?= e($m['message']) ?></div>
     <?php endforeach; ?>
     <?= $content ?>

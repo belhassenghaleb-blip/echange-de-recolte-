@@ -15,7 +15,7 @@ $err = fn(string $k) => isset($errors[$k]) ? '<small class="error">' . e($errors
     <div class="row">
         <label>Catégorie
             <select name="categorie" required data-label="La catégorie">
-                <?php foreach (config('categories') as $c): ?>
+                <?php foreach ($categories as $c): ?>
                     <option value="<?= e($c) ?>" <?= $v('categorie') === $c ? 'selected' : '' ?>><?= e(ucfirst($c)) ?></option>
                 <?php endforeach; ?>
             </select><?= $err('categorie') ?>
@@ -33,7 +33,7 @@ $err = fn(string $k) => isset($errors[$k]) ? '<small class="error">' . e($errors
         </label>
         <label>Unité
             <select name="unite" required data-label="L'unité">
-                <?php foreach (config('units') as $u): ?>
+                <?php foreach ($units as $u): ?>
                     <option value="<?= e($u) ?>" <?= $v('unite', 'kg') === $u ? 'selected' : '' ?>><?= e($u) ?></option>
                 <?php endforeach; ?>
             </select><?= $err('unite') ?>

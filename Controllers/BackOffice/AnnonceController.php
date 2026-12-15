@@ -32,6 +32,7 @@ final class AnnonceController extends Controller
             'title' => 'Annonces', 'currentPage' => 'admin-annonces',
             'filters' => $query + ['q' => '', 'statut' => '', 'categorie' => ''],
             'query'   => $query,
+            'categories' => Config::get('categories'),
             'result'  => $this->annonces->search($query, get_page(), 15),
         ]);
     }

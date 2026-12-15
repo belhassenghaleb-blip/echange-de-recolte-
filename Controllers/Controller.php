@@ -12,9 +12,10 @@ abstract class Controller
     protected function render(string $office, string $view, array $vars = []): void
     {
         // Données communes à toutes les pages, préparées ici pour que les vues ne fassent qu'afficher.
-        $vars += ['user' => current_user(), 'currentPage' => ''];
+        $vars += ['user' => current_user(), 'currentPage' => '', 'flashes' => consume_flashes()];
         if ($office === 'FrontOffice') {
             $vars += [
+                'devLogin'  => (bool) config('dev_login'),
                 'nonLues'   => Auth::check() ? (new NotificationCRUD())->countUnread(Auth::id()) : 0,
                 'msgNonLus' => Auth::check() ? (new ConversationCRUD())->countUnread(Auth::id()) : 0,
             ];

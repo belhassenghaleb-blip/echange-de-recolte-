@@ -36,7 +36,7 @@
                     <?= csrf_field() ?>
                     <button class="btn btn-light btn-sm" type="submit">Déconnexion</button>
                 </form>
-            <?php elseif (config('dev_login')): ?>
+            <?php elseif ($devLogin): ?>
                 <a class="btn btn-light btn-sm" href="<?= e(url('dev-login')) ?>">Connexion</a>
             <?php endif; ?>
         </div>

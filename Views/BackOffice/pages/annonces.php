@@ -10,7 +10,7 @@
     </select>
     <select name="categorie">
         <option value="">Toutes les catégories</option>
-        <?php foreach (config('categories') as $c): ?>
+        <?php foreach ($categories as $c): ?>
             <option value="<?= e($c) ?>" <?= $filters['categorie'] === $c ? 'selected' : '' ?>><?= e($c) ?></option>
         <?php endforeach; ?>
     </select>
