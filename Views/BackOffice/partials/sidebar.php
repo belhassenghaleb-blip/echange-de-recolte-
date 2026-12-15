@@ -1,4 +1,4 @@
-<?php $user = current_user(); $currentPage = $currentPage ?? ''; ?>
+<?php /** @var ?array $user @var string $currentPage */ ?>
 <aside class="sidebar">
     <span class="brand">🌾 Administration</span>
     <a class="<?= $currentPage === 'admin' ? 'active' : '' ?>" href="<?= e(url('admin')) ?>">📊 Tableau de bord</a>

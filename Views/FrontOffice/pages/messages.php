@@ -9,7 +9,7 @@
         <?php foreach ($result['items'] as $c): ?>
             <?php
             $nonLus  = (int) $c->getExtra('nonLus', 0);
-            $autre   = $c->getIdMembre() === \Controllers\Auth::id() ? $c->getExtra('vendeurNom') : $c->getExtra('membreNom');
+            $autre   = $c->getIdMembre() === $moi ? $c->getExtra('vendeurNom') : $c->getExtra('membreNom');
             $extrait = (string) $c->getExtra('dernierMessage', '');
             $extrait = mb_strlen($extrait) > 80 ? mb_substr($extrait, 0, 80) . '…' : $extrait;
             ?>

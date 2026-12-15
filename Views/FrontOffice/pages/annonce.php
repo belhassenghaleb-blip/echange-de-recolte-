@@ -1,7 +1,6 @@
 <?php
 /** @var Models\Annonce $annonce */
 $id = $annonce->getIdAnnonce();
-$user = current_user();
 ?>
 <a class="back" href="<?= e(url('annonces')) ?>">← Retour aux annonces</a>
 

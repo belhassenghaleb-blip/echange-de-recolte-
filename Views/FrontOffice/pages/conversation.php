@@ -1,7 +1,7 @@
 <?php
 /** @var Models\Conversation $conversation */
 /** @var Models\Message[] $messages */
-$moi = \Controllers\Auth::id();
+/** @var int $moi */
 $jeSuisVendeur = (int) $conversation->getExtra('idVendeur') === $moi;
 $autre = $conversation->getExtra($jeSuisVendeur ? 'membreNom' : 'vendeurNom');
 // Une annonce signalée est cachée : pas de lien pour l'acheteur (il aurait une page 404).

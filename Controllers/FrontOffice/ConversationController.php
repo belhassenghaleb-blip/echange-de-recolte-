@@ -30,6 +30,7 @@ final class ConversationController extends Controller
             'title'       => 'Mes messages',
             'currentPage' => 'messages',
             'result'      => $this->conversations->findByUser(Auth::id(), get_page(), self::PAR_PAGE),
+            'moi'         => Auth::id(),
         ]);
     }
 
@@ -53,6 +54,7 @@ final class ConversationController extends Controller
             'conversation' => $conversation,
             'messages'     => $this->conversations->findMessages($id),
             'brouillon'    => $brouillon,
+            'moi'          => Auth::id(),
         ]);
     }
 

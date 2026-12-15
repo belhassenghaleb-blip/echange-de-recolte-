@@ -1,4 +1,4 @@
-<?php $user = current_user(); $currentPage = $currentPage ?? ''; ?>
+<?php /** @var ?array $user @var string $currentPage @var int $nonLues @var int $msgNonLus */ ?>
 <header class="site-header">
     <div class="container header-inner">
         <a class="brand" href="<?= e(url('annonces')) ?>">
@@ -19,13 +19,11 @@
         </nav>
         <div class="user-box">
             <?php if ($user): ?>
-                <?php $nonLues = notifications_non_lues(); ?>
                 <a class="bell <?= $currentPage === 'notifications' ? 'active' : '' ?>"
                    href="<?= e(url('notifications')) ?>"
                    data-count-url="<?= e(url('notifications-count')) ?>"
                    title="Notifications" aria-label="Notifications : <?= $nonLues ?> non lue(s)"><span class="bell-icon" aria-hidden="true">🔔</span><span
                    class="bell-badge" data-notif-badge<?= $nonLues === 0 ? ' hidden' : '' ?>><?= $nonLues > 99 ? '99+' : $nonLues ?></span></a>
-                <?php $msgNonLus = messages_non_lus(); ?>
                 <a class="bell msg-link <?= $currentPage === 'messages' ? 'active' : '' ?>"
                    href="<?= e(url('messages')) ?>"
                    title="Messages" aria-label="Messages : <?= $msgNonLus ?> non lu(s)">💬<?php if ($msgNonLus > 0): ?><span

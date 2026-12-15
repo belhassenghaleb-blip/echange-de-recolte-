@@ -104,21 +104,6 @@ function datetime_fr(string $datetime): string
     return $d ? $d->format('d/m/Y \à H:i') : '';
 }
 
-/** Nombre de notifications non lues du membre connecté (badge de la cloche), 0 pour un visiteur. */
-function notifications_non_lues(): int
-{
-    return \Controllers\Auth::check()
-        ? (new \Controllers\NotificationCRUD())->countUnread(\Controllers\Auth::id())
-        : 0;
-}
-
-/** Nombre de messages reçus et non lus du membre connecté (badge « Messages »), 0 pour un visiteur. */
-function messages_non_lus(): int
-{
-    return \Controllers\Auth::check()
-        ? (new \Controllers\ConversationCRUD())->countUnread(\Controllers\Auth::id())
-        : 0;
-}
 
 function qty(float $value): string
 {
