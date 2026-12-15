@@ -107,15 +107,21 @@ class NotificationCRUD
 
     // ------------------------------------------------------------------ READ
 
-    /** Notifications d'un membre, les plus récentes d'abord, page par page. */
+    /**
+     * Notifications d'un membre, les plus récentes d'abord, page par page.
+     * Le titre de l'annonce (titreAnnonce) sert à écrire le texte dans la langue du membre : voir notif_text().
+     */
     public function findByUser(int $idUtilisateur, int $page, int $perPage): array
     {
         $total = $this->count($idUtilisateur, false);
         $pages = max(1, (int) ceil($total / $perPage));
         $page  = min(max(1, $page), $pages);
 
-        $stmt = $this->db->prepare('SELECT * FROM notification WHERE idUtilisateur = :u
-                                    ORDER BY dateNotification DESC, idNotification DESC
+        $stmt = $this->db->prepare('SELECT n.*, a.titre AS titreAnnonce
+                                    FROM notification n
+                                    LEFT JOIN annonce a ON a.idAnnonce = n.idAnnonce
+                                    WHERE n.idUtilisateur = :u
+                                    ORDER BY n.dateNotification DESC, n.idNotification DESC
                                     LIMIT :lim OFFSET :off');
         $stmt->bindValue(':u', $idUtilisateur, PDO::PARAM_INT);
         $stmt->bindValue(':lim', $perPage, PDO::PARAM_INT);

@@ -29,11 +29,11 @@ final class PropositionController extends Controller
         $back = ['id' => $annonce->getIdAnnonce()];
 
         if (!$annonce->isActive()) {
-            flash('error', "Cette annonce n'accepte plus de propositions.");
+            flash('error', t('exchange.closed'));
         } elseif ($annonce->getIdUtilisateur() === Auth::id()) {
-            flash('error', 'Vous ne pouvez pas faire une proposition sur votre propre annonce.');
+            flash('error', t('exchange.own_listing'));
         } elseif ($this->propositions->hasPending($annonce->getIdAnnonce(), Auth::id())) {
-            flash('error', 'Vous avez déjà une proposition en attente sur cette annonce.');
+            flash('error', t('exchange.already_pending'));
         } else {
             [$errors, $values] = Validator::proposition($_POST);
             if ($errors) {
@@ -42,7 +42,7 @@ final class PropositionController extends Controller
                 $this->propositions->add(new Proposition($values + [
                     'idAnnonce' => $annonce->getIdAnnonce(), 'idUtilisateur' => Auth::id(),
                 ]));
-                flash('success', 'Votre proposition a été envoyée.');
+                flash('success', t('exchange.sent'));
             }
         }
         redirect('annonce', $back);
@@ -59,13 +59,13 @@ final class PropositionController extends Controller
             $this->abort403();
         }
         if (!$proposition->isPending()) {
-            flash('error', 'Cette proposition a déjà reçu une réponse.');
+            flash('error', t('exchange.already_answered'));
         } elseif (($_POST['action'] ?? '') === 'accept') {
             $this->propositions->accept($proposition);
-            flash('success', 'Proposition acceptée : votre annonce est marquée comme échangée.');
+            flash('success', t('exchange.accepted'));
         } elseif (($_POST['action'] ?? '') === 'refuse') {
             $this->propositions->refuse($proposition->getIdProposition());
-            flash('success', 'Proposition refusée.');
+            flash('success', t('exchange.refused'));
         }
         redirect('annonce', ['id' => $proposition->getIdAnnonce()]);
     }
@@ -82,7 +82,7 @@ final class PropositionController extends Controller
         }
         if ($proposition->isPending()) {
             $this->propositions->delete($proposition->getIdProposition());
-            flash('success', 'Proposition retirée.');
+            flash('success', t('exchange.withdrawn'));
         }
         redirect('mes-propositions');
     }
@@ -91,7 +91,7 @@ final class PropositionController extends Controller
     {
         Auth::require();
         $this->render('FrontOffice', 'mes_propositions', [
-            'title' => 'Mes propositions', 'currentPage' => 'mes-propositions',
+            'title' => t('nav.my_proposals'), 'currentPage' => 'mes-propositions',
             'propositions' => $this->propositions->findByUser(Auth::id()),
         ]);
     }

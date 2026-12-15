@@ -1,9 +1,9 @@
 <div class="notif-head">
-    <h1>Mes messages</h1>
+    <h1><?= e(t('message.title')) ?></h1>
 </div>
 
 <?php if (!$result['items']): ?>
-    <p class="empty">Vous n'avez aucune conversation. Utilisez « Contacter le vendeur » sur une annonce.</p>
+    <p class="empty"><?= e(t('message.no_conversation')) ?></p>
 <?php else: ?>
     <ul class="notif-list">
         <?php foreach ($result['items'] as $c): ?>
@@ -17,12 +17,12 @@
                 <a class="notif-open" href="<?= e(url('conversation', ['id' => $c->getIdConversation()])) ?>">
                     <span class="conv-info">
                         <span class="notif-text"><?= e($autre) ?> — <?= e($c->getExtra('titreAnnonce')) ?></span>
-                        <span class="conv-extrait muted"><?= $extrait !== '' ? e($extrait) : 'Aucun message pour le moment.' ?></span>
+                        <span class="conv-extrait muted"><?= e($extrait !== '' ? $extrait : t('message.none')) ?></span>
                     </span>
                     <span class="notif-date">
                         <?= e(datetime_fr($c->getDateDernierMessage())) ?>
                         <?php if ($nonLus > 0): ?>
-                            <span class="badge badge-danger"><?= $nonLus ?> non lu(s)</span>
+                            <span class="badge badge-danger"><?= e(tn('count.unread', $nonLus)) ?></span>
                         <?php endif; ?>
                     </span>
                 </a>

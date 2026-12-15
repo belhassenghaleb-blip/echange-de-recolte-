@@ -27,7 +27,7 @@ final class ConversationController extends Controller
     {
         Auth::require();
         $this->render('FrontOffice', 'messages', [
-            'title'       => 'Mes messages',
+            'title'       => t('message.title'),
             'currentPage' => 'messages',
             'result'      => $this->conversations->findByUser(Auth::id(), get_page(), self::PAR_PAGE),
             'moi'         => Auth::id(),
@@ -49,7 +49,7 @@ final class ConversationController extends Controller
         unset($_SESSION['brouillon'][$id]);
 
         $this->render('FrontOffice', 'conversation', [
-            'title'        => 'Conversation',
+            'title'        => t('message.conversation'),
             'currentPage'  => 'messages',
             'conversation' => $conversation,
             'messages'     => $this->conversations->findMessages($id),
@@ -70,11 +70,11 @@ final class ConversationController extends Controller
         }
 
         if ($annonce->getIdUtilisateur() === Auth::id()) {
-            flash('error', 'Vous ne pouvez pas vous contacter vous-même.');
+            flash('error', t('message.self'));
             redirect('annonce', ['id' => $annonce->getIdAnnonce()]);
         }
         if (!$annonce->isActive()) {
-            flash('error', "Cette annonce n'est plus active.");
+            flash('error', t('message.inactive'));
             redirect('annonce', ['id' => $annonce->getIdAnnonce()]);
         }
 
@@ -95,8 +95,7 @@ final class ConversationController extends Controller
             flash('error', implode(' ', $errors));
         } elseif (!$this->conversations->addMessage($conversation, Auth::id(), $values['message'])) {
             // L'expéditeur vient TOUJOURS de la session, jamais du formulaire.
-            flash('error', 'Vous envoyez trop de messages (' . ConversationCRUD::MAX_PAR_MINUTE
-                . ' par minute au maximum). Patientez un instant puis réessayez.');
+            flash('error', t('message.too_many', ['max' => ConversationCRUD::MAX_PAR_MINUTE]));
             $errors = ['message' => 'limite'];
         }
         if ($errors && $values['message'] !== '') {

@@ -1,15 +1,15 @@
 <div class="notif-head">
-    <h1>Mes notifications</h1>
+    <h1><?= e(t('notif.title')) ?></h1>
     <?php if ($nonLues > 0): ?>
         <form method="post" action="<?= e(url('notifications-read')) ?>">
             <?= csrf_field() ?>
-            <button class="btn btn-light btn-sm" type="submit">Tout marquer comme lu (<?= $nonLues ?>)</button>
+            <button class="btn btn-light btn-sm" type="submit"><?= e(t('notif.mark_all', ['n' => $nonLues])) ?></button>
         </form>
     <?php endif; ?>
 </div>
 
 <?php if (!$result['items']): ?>
-    <p class="empty">Vous n'avez aucune notification.</p>
+    <p class="empty"><?= e(t('notif.none')) ?></p>
 <?php else: ?>
     <ul class="notif-list">
         <?php foreach ($result['items'] as $n): ?>
@@ -19,7 +19,7 @@
                     <?= csrf_field() ?>
                     <input type="hidden" name="id" value="<?= (int) $n->getIdNotification() ?>">
                     <button class="notif-open" type="submit">
-                        <span class="notif-text"><?= $n->isLue() ? '' : '● ' ?><?= e($n->getMessage()) ?></span>
+                        <span class="notif-text"><?= $n->isLue() ? '' : '● ' ?><?= e(notif_text($n)) ?></span>
                         <span class="notif-date"><?= e(datetime_fr($n->getDateNotification())) ?></span>
                     </button>
                 </form>

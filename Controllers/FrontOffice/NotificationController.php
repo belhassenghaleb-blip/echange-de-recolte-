@@ -25,7 +25,7 @@ final class NotificationController extends Controller
         Auth::require();
         $result = $this->notifications->findByUser(Auth::id(), get_page(), self::PAR_PAGE);
         $this->render('FrontOffice', 'notifications', [
-            'title'       => 'Mes notifications',
+            'title'       => t('notif.title'),
             'currentPage' => 'notifications',
             'result'      => $result,
             'nonLues'     => $this->notifications->countUnread(Auth::id()),
@@ -56,7 +56,7 @@ final class NotificationController extends Controller
         Auth::require();
 
         $n = $this->notifications->markAllRead(Auth::id());
-        flash('success', $n > 0 ? 'Toutes les notifications sont marquées comme lues.' : 'Aucune notification non lue.');
+        flash('success', t($n > 0 ? 'notif.all_read' : 'notif.none_unread'));
         redirect('notifications');
     }
 
@@ -71,7 +71,7 @@ final class NotificationController extends Controller
 
         if (!Auth::check()) {
             http_response_code(401);
-            echo json_encode(['erreur' => 'Non connecté.']);
+            echo json_encode(['erreur' => t('error.not_connected')]);
             return;
         }
         $idUtilisateur = Auth::id();

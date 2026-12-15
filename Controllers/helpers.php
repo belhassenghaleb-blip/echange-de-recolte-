@@ -117,6 +117,18 @@ function datetime_fr(string $datetime): string
 }
 
 
+/**
+ * Texte d'une notification dans la langue du site, construit à partir de son type et du titre de l'annonce.
+ * Repli : le message enregistré en base (en français).
+ */
+function notif_text(Models\Notification $n): string
+{
+    $cle = 'notif.type.' . $n->getType();
+    $titre = (string) $n->getExtra('titreAnnonce', '');
+    return $titre !== '' && lang_find($cle) !== null ? t($cle, ['title' => $titre]) : $n->getMessage();
+}
+
+
 // Quantité sans zéros inutiles : « 1 250,5 » (français, arabe) ou « 1,250.5 » (anglais)
 function qty(float $value): string
 {
