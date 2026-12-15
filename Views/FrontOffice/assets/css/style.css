@@ -36,6 +36,18 @@ input:focus, select:focus, textarea:focus { outline: 2px solid var(--green); out
 .member { display: flex; align-items: center; gap: .4rem; font-weight: 700; }
 .avatar { display: grid; place-items: center; width: 2rem; height: 2rem; border-radius: 50%; background: var(--green); color: var(--white); }
 
+/* sélecteur de langue (menu déroulant sans JavaScript : <details>) */
+.lang-switch { position: relative; font-size: .85rem; font-weight: 700; white-space: nowrap; }
+.lang-switch img { display: block; border-radius: 2px; box-shadow: 0 0 0 1px rgba(0, 0, 0, .08); }
+.lang-switch summary { display: flex; align-items: center; gap: .35rem; padding: .3rem .6rem; border: 1px solid var(--field-line); border-radius: var(--radius-sm); color: var(--green-dark); cursor: pointer; list-style: none; }
+.lang-switch summary::-webkit-details-marker { display: none; }
+.lang-switch summary::after { content: "▾"; font-size: .7rem; }
+.lang-switch summary:hover, .lang-switch[open] summary { background: var(--green-pale); }
+.lang-menu { position: absolute; top: calc(100% + .35rem); inset-inline-end: 0; z-index: 10; min-width: 7.5rem; padding: .3rem; background: var(--white); border: 1px solid var(--line); border-radius: var(--radius-sm); box-shadow: 0 8px 22px rgba(0, 0, 0, .14); }
+.lang-menu a { display: flex; align-items: center; gap: .5rem; padding: .45rem .6rem; border-radius: 7px; color: var(--ink); text-decoration: none; }
+.lang-menu a:hover, .lang-menu a:focus-visible { background: var(--green-pale); }
+.lang-menu a.active { color: var(--green); }
+
 /* cloche des notifications + badge rouge */
 .bell { position: relative; font-size: 1.25rem; text-decoration: none; padding: .2rem .45rem; border-radius: var(--radius-sm); transition: background-color .2s ease; }
 .bell-icon { display: inline-block; transform-origin: top center; }
@@ -174,7 +186,7 @@ a.notif-open { text-decoration: none; }
 }
 
 /* header : petits écrans d'ordinateur, on gagne de la place pour rester sur une ligne */
-@media (min-width: 961px) and (max-width: 1180px) {
+@media (min-width: 961px) and (max-width: 1260px) {
     .brand-tag, .member-name { display: none; }
 }
 /* header sur 2 lignes : logo + zone membre, puis le menu (défilable) */
@@ -186,6 +198,8 @@ a.notif-open { text-decoration: none; }
 }
 @media (max-width: 600px) {
     .brand-tag, .member-name { display: none; }
+    /* place limitée : le sélecteur fermé ne montre que le drapeau */
+    .lang-switch summary span { display: none; }
     .header-inner { column-gap: .5rem; }
     .user-box { gap: .35rem; }
 }

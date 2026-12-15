@@ -22,6 +22,15 @@ input:focus, select:focus, textarea:focus { outline: 2px solid var(--green); out
 .sidebar a:hover, .sidebar a.active { color: var(--green); background: var(--green-pale); }
 .sidebar .who { font-size: .85rem; color: var(--muted); margin: 1.5rem 0 .5rem; }
 .sidebar form { margin: 0; }
+/* sélecteur de langue */
+.lang-switch { position: relative; display: inline-block; margin-top: .8rem; font-size: .85rem; font-weight: 700; white-space: nowrap; }
+.lang-switch img { display: block; border-radius: 2px; box-shadow: 0 0 0 1px rgba(0, 0, 0, .08); }
+.lang-switch summary { display: flex; align-items: center; gap: .35rem; padding: .3rem .6rem; border: 1px solid var(--field-line); border-radius: var(--radius-sm); color: var(--green-dark); cursor: pointer; list-style: none; }
+.lang-switch summary::-webkit-details-marker { display: none; }
+.lang-switch summary::after { content: "▾"; font-size: .7rem; }
+.lang-switch summary:hover, .lang-switch[open] summary { background: var(--green-pale); }
+.lang-menu { position: absolute; top: calc(100% + .35rem); inset-inline-start: 0; z-index: 10; min-width: 7.5rem; padding: .3rem; background: var(--white); border: 1px solid var(--line); border-radius: var(--radius-sm); box-shadow: 0 8px 22px rgba(0, 0, 0, .14); }
+.sidebar .lang-menu a { display: flex; align-items: center; gap: .5rem; padding: .45rem .6rem; margin: 0; }
 .content { flex: 1; padding: 1.5rem 2rem; min-width: 0; }
 .btn { display: inline-block; background: var(--green); color: var(--white); border: 1px solid transparent; border-radius: var(--radius-sm); padding: .5rem 1rem; cursor: pointer; text-decoration: none; font-family: inherit; font-size: .95rem; font-weight: 700; }
 .btn:hover { filter: brightness(.92); }

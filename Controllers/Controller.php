@@ -12,7 +12,10 @@ abstract class Controller
     protected function render(string $office, string $view, array $vars = []): void
     {
         // Données communes à toutes les pages, préparées ici pour que les vues ne fassent qu'afficher.
-        $vars += ['user' => current_user(), 'currentPage' => '', 'flashes' => consume_flashes()];
+        $vars += [
+            'user' => current_user(), 'currentPage' => '', 'flashes' => consume_flashes(),
+            'lang' => lang(), 'dir' => lang_dir(), 'langLinks' => lang_links(),
+        ];
         if ($office === 'FrontOffice') {
             $vars += [
                 'devLogin'  => (bool) config('dev_login'),

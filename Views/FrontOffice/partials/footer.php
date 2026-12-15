@@ -1,5 +1,5 @@
 <footer class="site-footer">
     <div class="container">
-        <p><em>« Hier, aujourd’hui, demain : la terre tunisienne entre nos mains. »</em></p>
+        <p><em><?= e(t('footer.quote')) ?></em></p>
     </div>
 </footer>

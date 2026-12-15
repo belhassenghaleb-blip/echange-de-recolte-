@@ -13,11 +13,11 @@ declare(strict_types=1);
  * t() et tn() renvoient du texte BRUT : dans les vues, toujours écrire e(t('...')).
  */
 
-// Liste blanche : code => libellé du sélecteur, sens d'écriture
+// Liste blanche : code => libellé et drapeau du sélecteur, sens d'écriture
 const LANGUES = [
-    'fr' => ['label' => 'FR',      'dir' => 'ltr'],
-    'ar' => ['label' => 'العربية', 'dir' => 'rtl'],
-    'en' => ['label' => 'EN',      'dir' => 'ltr'],
+    'fr' => ['label' => 'FR',      'flag' => 'fr', 'dir' => 'ltr'],
+    'ar' => ['label' => 'العربية', 'flag' => 'tn', 'dir' => 'rtl'],
+    'en' => ['label' => 'EN',      'flag' => 'gb', 'dir' => 'ltr'],
 ];
 const LANGUE_DEFAUT = 'fr';
 const LANGUE_COOKIE = 'lang';
@@ -168,6 +168,7 @@ function lang_links(): array
     foreach (LANGUES as $code => $infos) {
         $links[$code] = [
             'label'  => $infos['label'],
+            'flag'   => asset('Views/shared/flags/' . $infos['flag'] . '.svg'),
             'dir'    => $infos['dir'],
             'url'    => 'index.php?' . http_build_query(array_merge($_GET, ['lang' => $code])),
             'active' => $code === lang(),
