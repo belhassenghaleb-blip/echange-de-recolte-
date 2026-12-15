@@ -20,20 +20,38 @@ main.container { padding: 1.5rem 0 3rem; min-height: 70vh; }
 input:focus, select:focus, textarea:focus { outline: 2px solid var(--green); outline-offset: 0; border-color: var(--green); }
 
 /* header */
-.site-header { background: var(--white); color: var(--ink); box-shadow: 0 1px 8px rgba(0, 0, 0, .06); }
-.header-inner { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem; padding: .8rem 0; }
-.brand { color: var(--green-dark); font-weight: 700; font-size: 1.3rem; text-decoration: none; }
-.nav { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: .3rem; flex: 1; }
-.nav a { color: #444a44; font-weight: 700; text-decoration: none; padding: .35rem .7rem; border-radius: var(--radius-sm); }
-.nav a:hover, .nav a.active { color: var(--green); background: var(--green-pale); }
-.user-box { display: flex; align-items: center; gap: .6rem; font-size: .9rem; }
+.site-header { position: sticky; top: 0; z-index: 1100; background: var(--white); color: var(--ink); box-shadow: 0 1px 6px rgba(0, 0, 0, .07); }   /* z-index : au-dessus de la carte */
+.header-inner { display: flex; align-items: center; gap: 1rem; width: min(1240px, 96%); padding: .5rem 0; }
+.brand { display: flex; flex-shrink: 0; align-items: center; gap: .5rem; text-decoration: none; }
+.brand img { display: block; height: 52px; width: auto; }
+.brand-tag { font-family: var(--sans); font-size: .8rem; font-weight: 700; color: #444a44; white-space: nowrap; }
+.nav { display: flex; flex: 1; min-width: 0; gap: .15rem; overflow-x: auto; }
+.nav a { position: relative; color: #444a44; font-size: .875rem; font-weight: 700; white-space: nowrap; text-decoration: none; padding: .45rem .5rem; transition: color .2s ease; }
+.nav a:first-child { margin-left: auto; }   /* menu à droite, sans couper le début quand il défile */
+.nav a::after { content: ""; position: absolute; left: .5rem; right: .5rem; bottom: .1rem; height: 2px; border-radius: 2px; background: var(--green); transform: scaleX(0); transform-origin: left; transition: transform .2s ease; }
+.nav a:hover, .nav a.active { color: var(--green); }
+.nav a:hover::after, .nav a:focus-visible::after, .nav a.active::after { transform: scaleX(1); }
+.user-box { display: flex; flex-shrink: 0; align-items: center; gap: .55rem; font-size: .9rem; white-space: nowrap; }
 .user-box form { margin: 0; }
+.member { display: flex; align-items: center; gap: .4rem; font-weight: 700; }
+.avatar { display: grid; place-items: center; width: 2rem; height: 2rem; border-radius: 50%; background: var(--green); color: var(--white); }
 
 /* cloche des notifications + badge rouge */
-.bell { position: relative; font-size: 1.25rem; text-decoration: none; padding: .2rem .45rem; border-radius: var(--radius-sm); }
+.bell { position: relative; font-size: 1.25rem; text-decoration: none; padding: .2rem .45rem; border-radius: var(--radius-sm); transition: background-color .2s ease; }
+.bell-icon { display: inline-block; transform-origin: top center; }
+.bell:hover .bell-icon { animation: bell-shake .6s ease; }
+@keyframes bell-shake {
+    0%, 100% { transform: rotate(0); }
+    20% { transform: rotate(16deg); }
+    40% { transform: rotate(-13deg); }
+    60% { transform: rotate(8deg); }
+    80% { transform: rotate(-4deg); }
+}
 .bell:hover, .bell.active { background: var(--green-pale); }
 .bell-badge { position: absolute; top: -.35rem; right: -.45rem; min-width: 1.15rem; padding: 0 .3rem; border-radius: 999px; background: var(--red); color: var(--white); font-size: .7rem; font-weight: 700; line-height: 1.15rem; text-align: center; }
 .bell-badge[hidden] { display: none; }
+.bell-badge:not([hidden]) { animation: badge-pulse 2.4s ease-in-out infinite; }
+@keyframes badge-pulse { 50% { transform: scale(1.15); } }
 
 /* page « Mes notifications » */
 .notif-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem; }
@@ -45,10 +63,6 @@ input:focus, select:focus, textarea:focus { outline: 2px solid var(--green); out
 .notif-open:hover { background: var(--green-pale); }
 .notif.unread .notif-text { font-weight: 600; }
 .notif-date { color: var(--muted); font-size: .85rem; white-space: nowrap; }
-
-/* lien « Messages » à côté de la cloche (même badge rouge) */
-.msg-link { font-size: .9rem; font-weight: 700; color: #444a44; }
-.msg-link:hover, .msg-link.active { color: var(--green); }
 
 /* page « Mes messages » (reprend .notif-list) */
 a.notif-open { text-decoration: none; }
@@ -63,8 +77,9 @@ a.notif-open { text-decoration: none; }
 .chat-msg small { display: block; font-size: .75rem; }
 
 /* boutons */
-.btn { display: inline-block; background: var(--green); color: var(--white); border: 1px solid transparent; border-radius: var(--radius-sm); padding: .55rem 1.1rem; font-family: inherit; font-size: 1rem; font-weight: 700; cursor: pointer; text-decoration: none; }
-.btn:hover { filter: brightness(.92); }
+.btn { display: inline-block; background: var(--green); color: var(--white); border: 1px solid transparent; border-radius: var(--radius-sm); padding: .55rem 1.1rem; font-family: inherit; font-size: 1rem; font-weight: 700; cursor: pointer; text-decoration: none; transition: transform .2s ease, box-shadow .2s ease, filter .2s ease; }
+.btn:hover { filter: brightness(.92); transform: translateY(-2px); box-shadow: 0 6px 14px rgba(0, 0, 0, .16); }
+.btn:active { transform: translateY(0); box-shadow: var(--shadow); }
 .btn-light { background: var(--white); color: var(--green-dark); border-color: var(--field-line); }
 .btn-danger { background: var(--red); }
 .btn-sm { padding: .3rem .7rem; font-size: .85rem; }
@@ -156,5 +171,28 @@ a.notif-open { text-decoration: none; }
     .map-layout { grid-template-columns: 1fr; }   /* mobile : la liste passe au-dessus de la carte */
     .map-frame-lg { height: 340px; }
     .hero { padding: 1.5rem; }
-    .nav { justify-content: flex-start; }
+}
+
+/* header : petits écrans d'ordinateur, on gagne de la place pour rester sur une ligne */
+@media (min-width: 961px) and (max-width: 1180px) {
+    .brand-tag, .member-name { display: none; }
+}
+/* header sur 2 lignes : logo + zone membre, puis le menu (défilable) */
+@media (max-width: 960px) {
+    .header-inner { flex-wrap: wrap; row-gap: .3rem; }
+    .user-box { margin-left: auto; }
+    .nav { order: 1; flex-basis: 100%; }
+    .nav a:first-child { margin-left: 0; }
+}
+@media (max-width: 600px) {
+    .brand-tag, .member-name { display: none; }
+    .header-inner { column-gap: .5rem; }
+    .user-box { gap: .35rem; }
+}
+
+/* animations désactivées si l'utilisateur le demande (à garder à la fin du fichier) */
+@media (prefers-reduced-motion: reduce) {
+    .nav a, .nav a::after, .bell, .btn { transition: none; }
+    .bell:hover .bell-icon, .bell-badge:not([hidden]) { animation: none; }
+    .btn:hover { transform: none; }
 }

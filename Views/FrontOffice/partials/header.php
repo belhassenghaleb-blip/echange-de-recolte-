@@ -1,7 +1,10 @@
 <?php $user = current_user(); $currentPage = $currentPage ?? ''; ?>
 <header class="site-header">
     <div class="container header-inner">
-        <a class="brand" href="<?= e(url('annonces')) ?>">🌾 Racines de Demain</a>
+        <a class="brand" href="<?= e(url('annonces')) ?>">
+            <img src="<?= e(asset('Views/FrontOffice/assets/img/logo.png')) ?>" alt="Logo Taam Bledi" width="52" height="52">
+            <span class="brand-tag">Échanges de récoltes</span>
+        </a>
         <nav class="nav">
             <a class="<?= $currentPage === 'annonces' ? 'active' : '' ?>" href="<?= e(url('annonces')) ?>">Annonces</a>
             <a class="<?= $currentPage === 'carte' ? 'active' : '' ?>" href="<?= e(url('carte')) ?>">Carte</a>
@@ -20,14 +23,17 @@
                 <a class="bell <?= $currentPage === 'notifications' ? 'active' : '' ?>"
                    href="<?= e(url('notifications')) ?>"
                    data-count-url="<?= e(url('notifications-count')) ?>"
-                   title="Notifications" aria-label="Notifications : <?= $nonLues ?> non lue(s)">🔔<span
+                   title="Notifications" aria-label="Notifications : <?= $nonLues ?> non lue(s)"><span class="bell-icon" aria-hidden="true">🔔</span><span
                    class="bell-badge" data-notif-badge<?= $nonLues === 0 ? ' hidden' : '' ?>><?= $nonLues > 99 ? '99+' : $nonLues ?></span></a>
                 <?php $msgNonLus = messages_non_lus(); ?>
                 <a class="bell msg-link <?= $currentPage === 'messages' ? 'active' : '' ?>"
                    href="<?= e(url('messages')) ?>"
-                   aria-label="Messages : <?= $msgNonLus ?> non lu(s)">💬 Messages<?php if ($msgNonLus > 0): ?><span
+                   title="Messages" aria-label="Messages : <?= $msgNonLus ?> non lu(s)">💬<?php if ($msgNonLus > 0): ?><span
                    class="bell-badge"><?= $msgNonLus > 99 ? '99+' : $msgNonLus ?></span><?php endif; ?></a>
-                <span>👤<?= e($user['prenom'] . ' ' . $user['nom']) ?></span>
+                <span class="member" title="<?= e($user['prenom'] . ' ' . $user['nom']) ?>">
+                    <span class="avatar" aria-hidden="true"><?= e(mb_strtoupper(mb_substr($user['prenom'], 0, 1))) ?></span>
+                    <span class="member-name"><?= e($user['prenom']) ?></span>
+                </span>
                 <form method="post" action="<?= e(url('logout')) ?>">
                     <?= csrf_field() ?>
                     <button class="btn btn-light btn-sm" type="submit">Déconnexion</button>
