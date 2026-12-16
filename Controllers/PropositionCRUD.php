@@ -47,6 +47,12 @@ class PropositionCRUD
         return $row ? new Proposition($row) : null;
     }
 
+    /** Nombre de propositions « en attente » (compteur du menu de l'administration). */
+    public function countPending(): int
+    {
+        return (int) $this->db->query("SELECT COUNT(*) FROM proposition WHERE statut = 'en attente'")->fetchColumn();
+    }
+
     /**
      * Toutes les propositions, pour l'administration.
      * Filtres : statut, annonce (mot du titre), du, au ; tri et sens.

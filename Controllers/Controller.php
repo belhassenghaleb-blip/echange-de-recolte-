@@ -28,6 +28,7 @@ abstract class Controller
             $vars += [
                 'parents'     => [],   // pages intermédiaires du fil d'Ariane : [['label' => …, 'url' => …], …]
                 'nbSignalees' => (new AnnonceCRUD())->countReported(),
+                'nbEnAttente' => (new PropositionCRUD())->countPending(),
             ];
         }
         extract($vars, EXTR_SKIP);

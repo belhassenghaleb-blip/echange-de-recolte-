@@ -6,27 +6,75 @@ document.addEventListener('DOMContentLoaded', function () {
         dropdowns.forEach(function (d) { if (!d.contains(ev.target)) { d.open = false; } });
     });
 
-    // ---- Menu latéral sur mobile
+    // ---- Menu latéral sur mobile : tiroir par-dessus la page, qui est bloquée pendant ce temps
+    var root = document.documentElement;
     var sidebar = document.getElementById('sidebar');
-    var overlay = document.querySelector('.overlay');
+    var page = document.querySelector('.main');
     var menuBtn = document.querySelector('[data-menu-open]');
+    var small = window.matchMedia('(max-width: 900px)');
     function toggleMenu(open) {
         sidebar.classList.toggle('open', open);
-        overlay.hidden = !open;
+        root.classList.toggle('menu-open', open);
+        page.inert = open;
         menuBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
-        if (open) { sidebar.querySelector('[data-menu-close]').focus(); } else { menuBtn.focus(); }
+        if (open) { sidebar.querySelector('.sidebar-close').focus(); } else { menuBtn.focus(); }
     }
+    function closeMenu() { if (sidebar.classList.contains('open')) { toggleMenu(false); } }
     menuBtn.addEventListener('click', function () { toggleMenu(true); });
-    document.querySelectorAll('[data-menu-close]').forEach(function (b) {
-        b.addEventListener('click', function () { toggleMenu(false); });
+    document.querySelectorAll('[data-menu-close], .sidebar a').forEach(function (b) {
+        b.addEventListener('click', closeMenu);
     });
+    small.addEventListener('change', closeMenu);   // fenêtre agrandie ou téléphone tourné
+
+    // ---- Menu latéral sur grand écran : réduit aux icônes, choix gardé dans le navigateur
+    var navBtn = document.querySelector('[data-nav-toggle]');
+    function isMini() { return root.classList.contains('nav-mini') && !small.matches; }
+    function labelNav() {
+        var mini = root.classList.contains('nav-mini');
+        var text = mini ? navBtn.dataset.expand : navBtn.dataset.collapse;
+        navBtn.setAttribute('aria-expanded', mini ? 'false' : 'true');
+        navBtn.setAttribute('aria-label', text);
+        navBtn.dataset.tip = text;
+    }
+    navBtn.addEventListener('click', function () {
+        var mini = root.classList.toggle('nav-mini');
+        try { localStorage.setItem('adminNav', mini ? 'mini' : 'full'); } catch (e) { /* stockage bloqué */ }
+        labelNav();
+        hideTip();
+    });
+    labelNav();
+
+    // Infobulles du menu réduit, à la souris et au clavier (le texte est déjà lu par les lecteurs d'écran)
+    var tip = document.createElement('div');
+    tip.className = 'nav-tip';
+    tip.hidden = true;
+    tip.setAttribute('aria-hidden', 'true');
+    document.body.appendChild(tip);
+    function hideTip() { tip.hidden = true; }
+    function showTip(ev) {
+        if (!isMini()) { return; }
+        var box = ev.currentTarget.getBoundingClientRect();
+        tip.textContent = ev.currentTarget.dataset.tip;
+        tip.hidden = false;
+        tip.style.top = Math.max(4, box.top + (box.height - tip.offsetHeight) / 2) + 'px';
+        // largeur finale lue dans le CSS : reste juste pendant l'animation, à gauche comme à droite (arabe)
+        tip.style.insetInlineStart = 'calc(' + getComputedStyle(sidebar).getPropertyValue('--nav') + ' + 6px)';
+    }
+    sidebar.querySelectorAll('[data-tip]').forEach(function (el) {
+        el.addEventListener('mouseenter', showTip);
+        el.addEventListener('mouseleave', hideTip);
+        el.addEventListener('focus', showTip);
+        el.addEventListener('blur', hideTip);
+    });
+    sidebar.querySelector('nav').addEventListener('scroll', hideTip);
 
     document.addEventListener('keydown', function (ev) {
         if (ev.key !== 'Escape') { return; }
         dropdowns.forEach(function (d) {
             if (d.open) { d.open = false; d.querySelector('summary').focus(); }
         });
-        if (sidebar.classList.contains('open')) { toggleMenu(false); }
+        hideTip();
+        closeMenu();
     });
 
     // ---- Messages : un succès disparaît après 5 secondes, sauf si la souris ou le focus est dessus

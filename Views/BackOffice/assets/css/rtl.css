@@ -5,4 +5,4 @@ body { line-height: 1.6; }
 /* textes écrits par les membres : chaque texte garde son propre sens (français ou arabe) */
 .description, .table td a { unicode-bidi: plaintext; }
 /* les icônes qui ont un sens de lecture sont retournées */
-.dropdown .icon, .menu .icon { transform: scaleX(-1); }
+.dropdown .icon, .menu .icon, .sidebar-toggle .icon { transform: scaleX(-1); }

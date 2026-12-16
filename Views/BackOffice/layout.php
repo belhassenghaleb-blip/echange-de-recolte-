@@ -10,6 +10,9 @@
         <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&amp;display=swap">
         <link rel="stylesheet" href="<?= e(asset('Views/BackOffice/assets/css/rtl.css')) ?>">
     <?php endif; ?>
+    <script>/* menu réduit : appliqué avant l'affichage pour que la page ne saute pas */
+        try { if (localStorage.getItem('adminNav') === 'mini') { document.documentElement.classList.add('nav-mini'); } } catch (e) {}
+    </script>
 </head>
 <body>
 <?php require __DIR__ . '/partials/sidebar.php'; ?>
