@@ -169,15 +169,16 @@ final class AnnonceController extends ListController
         return array_slice(array_values(array_unique(array_map('intval', $ids))), 0, max(self::PAR_PAGE));
     }
 
-    /** Retour à la page d'où vient l'action. La liste retrouve ses filtres, son tri et sa page (champ « retour »). */
+    /** Retour à la page d'où vient l'action. Une liste retrouve ses filtres, son tri et sa page (champ « retour »). */
     private function back(): never
     {
-        if (($_POST['from'] ?? '') === 'dashboard') {
+        $from = $_POST['from'] ?? '';
+        if ($from === 'dashboard') {
             redirect('admin');
         }
         parse_str($this->text($_POST, 'retour'), $source);
         $page = $this->id($source, 'p');
-        redirect('admin-annonces', $this->filters($source) + ($page > 1 ? ['p' => $page] : []));
+        redirect($from === 'signalements' ? 'admin-signalements' : 'admin-annonces', $this->filters($source) + ($page > 1 ? ['p' => $page] : []));
     }
 
     /**

@@ -1,8 +1,10 @@
 <?php
 /** Menu de l'administration. @var string $currentPage @var int $nbSignalees */
 $menu = [
-    'admin'          => ['icon' => 'dashboard', 'label' => t('admin.dashboard')],
-    'admin-annonces' => ['icon' => 'listings', 'label' => t('nav.listings')],
+    'admin'              => ['icon' => 'dashboard', 'label' => t('admin.dashboard')],
+    'admin-annonces'     => ['icon' => 'listings', 'label' => t('nav.listings')],
+    'admin-propositions' => ['icon' => 'exchange', 'label' => t('admin.all_proposals')],
+    'admin-signalements' => ['icon' => 'flag', 'label' => t('field.reports')],
 ];
 ?>
 <aside class="sidebar" id="sidebar">
@@ -15,7 +17,7 @@ $menu = [
         <?php foreach ($menu as $page => $m): ?>
             <a href="<?= e(url($page)) ?>"<?= $currentPage === $page ? ' class="active" aria-current="page"' : '' ?>>
                 <?= icon($m['icon']) ?> <span><?= e($m['label']) ?></span>
-                <?php if ($page === 'admin-annonces' && $nbSignalees > 0): ?>
+                <?php if ($page === 'admin-signalements' && $nbSignalees > 0): ?>
                     <span class="count" title="<?= e(t('admin.reported_badge', ['n' => $nbSignalees])) ?>"><?= $nbSignalees ?></span>
                 <?php endif; ?>
             </a>

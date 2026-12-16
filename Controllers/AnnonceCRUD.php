@@ -10,6 +10,8 @@ use PDO;
 
 class AnnonceCRUD
 {
+    use ListQuery;
+
     private PDO $db;
 
     /** Annonce + nom et ville de l'auteur (INNER JOIN avec utilisateur). */
@@ -26,6 +28,7 @@ class AnnonceCRUD
         'signalements' => 'a.nbSignalements',
         'statut'       => 'CAST(a.statut AS CHAR)',
         'date'         => 'a.datePublication',
+        'moderation'   => "a.statut = 'signalée' DESC, a.nbSignalements",   // à traiter d'abord
     ];
 
     public function __construct()
@@ -45,7 +48,7 @@ class AnnonceCRUD
 
    
     /**
-     * Clause WHERE + paramètres liés pour les filtres (statut, categorie, localisation, q, du, au).
+     * Clause WHERE + paramètres liés pour les filtres (statut, categorie, localisation, q, du, au, signalees).
      * Partagée par search() (liste paginée) et findAll() (exports) : une seule logique de filtres.
      * @return array{0: string, 1: array<string, string>}
      */
@@ -69,32 +72,24 @@ class AnnonceCRUD
             $where[] = '(a.titre LIKE :q1 OR a.produit LIKE :q2 OR a.description LIKE :q3)';
             $params['q1'] = $params['q2'] = $params['q3'] = '%' . self::escapeLike($f['q']) . '%';
         }
-        if (!empty($f['du'])) {
-            $where[] = 'a.datePublication >= :du';
-            $params['du'] = $f['du'];
+        if (!empty($f['signalees'])) {   // page « Signalements » : aussi les annonces réactivées qui ont un historique
+            $where[] = "(a.nbSignalements > 0 OR a.statut = 'signalée')";
         }
-        if (!empty($f['au'])) {
-            $where[] = 'a.datePublication < DATE_ADD(:au, INTERVAL 1 DAY)';   // jour de fin compris
-            $params['au'] = $f['au'];
-        }
+        self::period($f, 'a.datePublication', $where, $params);
         return [$where ? ' WHERE ' . implode(' AND ', $where) : '', $params];
     }
 
-    /** ORDER BY à partir de « tri » et « sens ». Par défaut : les plus récentes d'abord. L'id évite un ordre instable. */
-    private function orderBy(array $f): string
+    /** Par défaut : les plus récentes d'abord. */
+    private function order(array $f): string
     {
-        $colonne = self::TRIS[$f['tri'] ?? ''] ?? null;
-        if ($colonne === null) {
-            return ' ORDER BY a.datePublication DESC, a.idAnnonce DESC';
-        }
-        return ' ORDER BY ' . $colonne . (($f['sens'] ?? '') === 'desc' ? ' DESC' : ' ASC') . ', a.idAnnonce DESC';
+        return self::orderBy($f, self::TRIS, 'a.datePublication DESC', 'a.idAnnonce');
     }
 
     /** Toutes les annonces correspondant aux filtres, sans pagination (exports CSV / PDF). @return Annonce[] */
     public function findAll(array $f): array
     {
         [$clause, $params] = $this->where($f);
-        $stmt = $this->db->prepare(self::SELECT . $clause . $this->orderBy($f));
+        $stmt = $this->db->prepare(self::SELECT . $clause . $this->order($f));
         $stmt->execute($params);
         return array_map(fn(array $r) => new Annonce($r), $stmt->fetchAll());
     }
@@ -103,36 +98,8 @@ class AnnonceCRUD
     {
         [$clause, $params] = $this->where($f);
 
-        $count = $this->db->prepare('SELECT COUNT(*) FROM annonce a' . $clause);
-        $count->execute($params);
-        $total = (int) $count->fetchColumn();
-
-        $pages = max(1, (int) ceil($total / $perPage));
-        $page = min(max(1, $page), $pages);
-
-        $stmt = $this->db->prepare(self::SELECT . $clause . $this->orderBy($f) . ' LIMIT :lim OFFSET :off');
-        foreach ($params as $key => $value) {
-            $stmt->bindValue(':' . $key, $value);
-        }
-        $stmt->bindValue(':lim', $perPage, PDO::PARAM_INT);
-        $stmt->bindValue(':off', ($page - 1) * $perPage, PDO::PARAM_INT);
-        $stmt->execute();
-
-        return [
-            'items' => array_map(fn(array $r) => new Annonce($r), $stmt->fetchAll()),
-            'total' => $total,
-            'pages' => $pages,
-            'page'  => $page,
-        ];
-    }
-
-    /**
-     * Dans un LIKE, % et _ sont des jokers : on les protège avec \ pour qu'ils soient
-     * cherchés comme de vrais caractères (ex. q="%" ne doit pas renvoyer toutes les annonces).
-     */
-    private static function escapeLike(string $value): string
-    {
-        return addcslashes($value, '\\%_');
+        return $this->paginate(self::SELECT, 'annonce a', $clause, $this->order($f), $params, $page, $perPage,
+            fn(array $r) => new Annonce($r));
     }
 
     /** Annonces d'un membre, avec le nombre de propositions en attente. @return Annonce[] */
@@ -293,6 +260,31 @@ class AnnonceCRUD
     }
 
   
+
+    /**
+     * Qui a signalé ces annonces, et quand (le plus récent d'abord).
+     * @param int[] $ids
+     * @return array<int, list<array{idUtilisateur: int, nom: string, date: string}>> idAnnonce => signalements
+     */
+    public function reports(array $ids): array
+    {
+        if (!$ids) {
+            return [];
+        }
+        $stmt = $this->db->prepare("SELECT s.idAnnonce, s.idUtilisateur, s.dateSignalement, CONCAT(u.prenom, ' ', u.nom) AS nom
+                                    FROM signalement s
+                                    INNER JOIN utilisateur u ON u.idUtilisateur = s.idUtilisateur
+                                    WHERE s.idAnnonce IN (" . self::marks($ids) . ')
+                                    ORDER BY s.dateSignalement DESC');
+        $stmt->execute($ids);
+        $parAnnonce = [];
+        foreach ($stmt->fetchAll() as $r) {
+            $parAnnonce[(int) $r['idAnnonce']][] = [
+                'idUtilisateur' => (int) $r['idUtilisateur'], 'nom' => (string) $r['nom'], 'date' => (string) $r['dateSignalement'],
+            ];
+        }
+        return $parAnnonce;
+    }
 
     public function hasReported(int $idAnnonce, int $idUtilisateur): bool
     {

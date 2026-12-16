@@ -45,4 +45,6 @@ return [
     'admin-annonce'        => [BackOffice\AnnonceController::class, 'show'],
     'admin-annonce-status' => [BackOffice\AnnonceController::class, 'status'],
     'admin-annonce-delete' => [BackOffice\AnnonceController::class, 'delete'],
+    'admin-propositions'   => [BackOffice\PropositionController::class, 'index'],
+    'admin-signalements'   => [BackOffice\SignalementController::class, 'index'],
 ];

@@ -294,6 +294,11 @@ return [
     'admin.bulk_confirm_delete' => 'هل تريد حذف الإعلانات المحددة (:n) والاقتراحات المرتبطة بها؟',
     'admin.bulk_updated' => 'الإعلانات التي أصبحت حالتها « :status »: :n',
     'admin.bulk_deleted' => 'الإعلانات المحذوفة (مع اقتراحاتها وبلاغاتها): :n',
+    'admin.all_proposals' => 'الاقتراحات',
+    'admin.listing_title' => 'عنوان الإعلان…',
+    'admin.no_proposal_found' => 'لا يوجد اقتراح يطابق معايير التصفية.',
+    'admin.reported_by' => 'أبلغ عنه',
+    'admin.reports_note' => 'يحتفظ الإعلان المُعاد تنشيطه بسجل بلاغاته.',
 
     // Dates
     'date.at' => ':date على الساعة :time',

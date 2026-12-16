@@ -119,6 +119,7 @@ input[type="checkbox"] { width: 18px; height: 18px; margin: 0; accent-color: var
 .pagination a:hover { background: var(--green-pale); }
 .pagination a.active { background: var(--green); color: var(--white); border-color: var(--green); }
 .facts { list-style: none; padding: 0; } .facts li { padding: .4rem 0; border-bottom: 1px solid var(--line); }
+.reporters { display: grid; gap: .2rem; margin: 0; padding: 0; list-style: none; font-size: .92rem; }
 .thumb { max-width: min(260px, 100%); border-radius: var(--radius); }
 /* Google Maps : lien de localisation + carte intégrée */
 .map-link { color: inherit; text-decoration: none; }
@@ -184,6 +185,8 @@ input[type="checkbox"] { width: 18px; height: 18px; margin: 0; accent-color: var
     .table tbody tr { margin-bottom: .8rem; background: var(--white); border: 1px solid var(--line); border-radius: var(--radius-sm); overflow: hidden; }
     .table tbody tr td, .table tbody tr:nth-child(even) td, .table tbody tr:hover td { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .3rem .8rem; padding: .5rem .8rem; background: none; overflow-wrap: anywhere; }
     .table td[data-label]::before { content: attr(data-label); color: var(--muted); font-size: .82rem; font-weight: 700; }
+    .table tbody tr td:not(:last-child) { border-bottom: 1px solid var(--line); }
+    .table tbody tr td:last-child { border-bottom: 0; }
     .table td.actions { justify-content: flex-start; }
 }
 @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }

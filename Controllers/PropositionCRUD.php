@@ -10,6 +10,16 @@ use PDO;
 
 class PropositionCRUD
 {
+    use ListQuery;
+
+    /** Colonnes de tri autorisées (paramètre « tri ») => expression SQL. */
+    private const TRIS = [
+        'annonce' => 'a.titre',
+        'auteur'  => 'auteurNom',
+        'date'    => 'p.dateProposition',
+        'statut'  => 'CAST(p.statut AS CHAR)',
+    ];
+
     private PDO $db;
 
     
@@ -35,6 +45,29 @@ class PropositionCRUD
         $stmt->execute(['id' => $id]);
         $row = $stmt->fetch();
         return $row ? new Proposition($row) : null;
+    }
+
+    /**
+     * Toutes les propositions, pour l'administration.
+     * Filtres : statut, annonce (mot du titre), du, au ; tri et sens.
+     */
+    public function search(array $f, int $page, int $perPage): array
+    {
+        $where = $params = [];
+        if (!empty($f['statut'])) {
+            $where[] = 'p.statut = :statut';
+            $params['statut'] = $f['statut'];
+        }
+        if (($f['annonce'] ?? '') !== '') {
+            $where[] = 'a.titre LIKE :annonce';
+            $params['annonce'] = '%' . self::escapeLike($f['annonce']) . '%';
+        }
+        self::period($f, 'p.dateProposition', $where, $params);
+
+        return $this->paginate(self::SELECT, 'proposition p INNER JOIN annonce a ON a.idAnnonce = p.idAnnonce',
+            $where ? ' WHERE ' . implode(' AND ', $where) : '',
+            self::orderBy($f, self::TRIS, 'p.dateProposition DESC', 'p.idProposition'),
+            $params, $page, $perPage, fn(array $r) => new Proposition($r));
     }
 
     /** @return Proposition[] */

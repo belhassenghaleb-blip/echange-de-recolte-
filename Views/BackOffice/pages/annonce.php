@@ -48,8 +48,8 @@
         <?php foreach ($propositions as $p): ?>
             <tr>
                 <td data-label="<?= e(t('field.member')) ?>"><?= e($p->getExtra('auteurNom')) ?></td>
-                <td data-label="<?= e(t('field.offer')) ?>"><?= e($p->getOffre()) ?></td>
-                <td data-label="<?= e(t('field.message')) ?>"><?= e($p->getMessage()) ?></td>
+                <td data-label="<?= e(t('field.offer')) ?>"><bdi><?= e($p->getOffre()) ?></bdi></td>
+                <td data-label="<?= e(t('field.message')) ?>"><bdi><?= e($p->getMessage()) ?></bdi></td>
                 <td data-label="<?= e(t('common.date')) ?>"><?= e(date_fr($p->getDateProposition())) ?></td>
                 <td data-label="<?= e(t('field.status')) ?>"><?= status_badge($p->getStatut()) ?></td>
             </tr>

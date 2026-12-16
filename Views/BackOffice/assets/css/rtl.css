@@ -3,6 +3,6 @@
 :root { --sans: "Cairo", "Segoe UI", Tahoma, Arial, sans-serif; --serif: var(--sans); }
 body { line-height: 1.6; }
 /* textes écrits par les membres : chaque texte garde son propre sens (français ou arabe) */
-.description { unicode-bidi: plaintext; }
+.description, .table td a { unicode-bidi: plaintext; }
 /* les icônes qui ont un sens de lecture sont retournées */
 .dropdown .icon, .menu .icon { transform: scaleX(-1); }

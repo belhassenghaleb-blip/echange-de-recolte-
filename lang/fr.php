@@ -294,6 +294,11 @@ return [
     'admin.bulk_confirm_delete' => 'Supprimer les annonces cochées (:n) et leurs propositions ?',
     'admin.bulk_updated' => 'Annonces passées au statut « :status » : :n',
     'admin.bulk_deleted' => 'Annonces supprimées (avec leurs propositions et signalements) : :n',
+    'admin.all_proposals' => 'Propositions',
+    'admin.listing_title' => 'Titre de l\'annonce…',
+    'admin.no_proposal_found' => 'Aucune proposition ne correspond à ces filtres.',
+    'admin.reported_by' => 'Signalée par',
+    'admin.reports_note' => 'Une annonce réactivée garde son historique de signalements.',
 
     // Dates
     'date.at' => ':date à :time',

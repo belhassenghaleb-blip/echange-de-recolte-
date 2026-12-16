@@ -294,6 +294,11 @@ return [
     'admin.bulk_confirm_delete' => 'Delete the selected listings (:n) and their proposals?',
     'admin.bulk_updated' => 'Listings set to “:status”: :n',
     'admin.bulk_deleted' => 'Listings deleted (along with their proposals and reports): :n',
+    'admin.all_proposals' => 'Proposals',
+    'admin.listing_title' => 'Listing title…',
+    'admin.no_proposal_found' => 'No proposal matches these filters.',
+    'admin.reported_by' => 'Reported by',
+    'admin.reports_note' => 'A reactivated listing keeps its report history.',
 
     // Dates
     'date.at' => ':date at :time',
