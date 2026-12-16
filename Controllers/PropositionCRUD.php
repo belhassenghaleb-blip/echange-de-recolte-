@@ -7,12 +7,11 @@ use Config;
 use Models\Proposition;
 use PDO;
 
-
 class PropositionCRUD
 {
     use ListQuery;
 
-    /** Colonnes de tri autorisées (paramètre « tri ») => expression SQL. */
+    /** Tris autorisés (liste blanche) : paramètre « tri » => expression SQL. */
     private const TRIS = [
         'annonce' => 'a.titre',
         'auteur'  => 'auteurNom',
@@ -22,7 +21,6 @@ class PropositionCRUD
 
     private PDO $db;
 
-    
     private const SELECT = "SELECT p.*,
                                    CONCAT(u.prenom, ' ', u.nom) AS auteurNom,
                                    u.ville                      AS auteurVille,
@@ -38,7 +36,6 @@ class PropositionCRUD
         $this->db = Config::getConnexion();
     }
 
-   
     public function find(int $id): ?Proposition
     {
         $stmt = $this->db->prepare(self::SELECT . ' WHERE p.idProposition = :id');
@@ -92,7 +89,6 @@ class PropositionCRUD
         return array_map(fn(array $r) => new Proposition($r), $stmt->fetchAll());
     }
 
- 
     public function hasPending(int $idAnnonce, int $idUtilisateur): bool
     {
         $stmt = $this->db->prepare("SELECT 1 FROM proposition
@@ -101,9 +97,7 @@ class PropositionCRUD
         return (bool) $stmt->fetchColumn();
     }
 
-    
-
-    /** Ajoute la proposition ET prévient le propriétaire de l'annonce (même transaction). */
+    /** Ajoute la proposition et prévient le propriétaire (même transaction). */
     public function add(Proposition $p): int
     {
         $this->db->beginTransaction();
@@ -129,9 +123,7 @@ class PropositionCRUD
         }
     }
 
-   
-
-    /** Refus manuel par le propriétaire + notification à l'auteur de la proposition (même transaction). */
+    /** Refus par le propriétaire et notification à l'auteur (même transaction). */
     public function refuse(int $id): void
     {
         $this->db->beginTransaction();
@@ -140,8 +132,7 @@ class PropositionCRUD
                                         WHERE idProposition = :id AND statut = 'en attente'");
             $stmt->execute(['id' => $id]);
 
-            // rowCount() = 1 seulement si la proposition était vraiment en attente :
-            // pas de notification en double si on clique deux fois.
+            // rowCount() = 1 seulement si elle était en attente : pas de notification en double.
             $p = $stmt->rowCount() === 1 ? $this->find($id) : null;
             if ($p !== null) {
                 $annonce = $this->annonceInfo($p->getIdAnnonce());
@@ -154,13 +145,11 @@ class PropositionCRUD
         }
     }
 
- 
     public function accept(Proposition $p): void
     {
         $this->db->beginTransaction();
         try {
-            // Auteurs des AUTRES propositions en attente : elles vont être refusées automatiquement.
-            // FOR UPDATE verrouille ces lignes jusqu'à la fin de la transaction.
+            // Auteurs des autres propositions en attente, refusées automatiquement ; FOR UPDATE verrouille ces lignes.
             $autres = $this->db->prepare("SELECT DISTINCT idUtilisateur FROM proposition
                                           WHERE idAnnonce = :a AND idProposition <> :id AND statut = 'en attente'
                                           FOR UPDATE");
@@ -175,7 +164,7 @@ class PropositionCRUD
             $this->db->prepare("UPDATE annonce SET statut = 'échangée' WHERE idAnnonce = :a")
                      ->execute(['a' => $p->getIdAnnonce()]);
 
-            // Notifications dans la MÊME transaction : tout est enregistré, ou rien.
+            // Même transaction : tout est enregistré, ou rien.
             $titre = $this->annonceInfo($p->getIdAnnonce())['titre'];
             $notifications = new NotificationCRUD();
             $notifications->notify($p->getIdUtilisateur(), 'proposition_acceptee', $p->getIdAnnonce(), $titre);
@@ -191,14 +180,12 @@ class PropositionCRUD
         }
     }
 
-    
-
     public function delete(int $id): void
     {
         $this->db->prepare('DELETE FROM proposition WHERE idProposition = :id')->execute(['id' => $id]);
     }
 
-    /** Propriétaire et titre d'une annonce (pour savoir qui prévenir et quoi écrire). */
+    /** Propriétaire et titre d'une annonce (pour la notification). */
     private function annonceInfo(int $idAnnonce): array
     {
         $stmt = $this->db->prepare('SELECT idUtilisateur, titre FROM annonce WHERE idAnnonce = :a');

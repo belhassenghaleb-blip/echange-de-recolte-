@@ -48,7 +48,6 @@ final class AnnonceController extends Controller
         ]);
     }
 
-   
     public function suggestionsFor(int $idUtilisateur): array
     {
         return $this->annonces->suggestions($idUtilisateur, 3);
@@ -62,7 +61,7 @@ final class AnnonceController extends Controller
         // Par défaut : la localisation qui a le plus d'annonces ('' => la carte montre « Tunisie »)
         $selected = $lieux[0]['lieu'] ?? '';
 
-        // ?lieu=... est accepté seulement s'il fait partie de la liste (jamais un texte libre)
+        // ?lieu= : uniquement une valeur de la liste.
         $demande = mb_strtolower(trim(get_string('lieu')), 'UTF-8');
         foreach ($lieux as $l) {
             if ($demande !== '' && mb_strtolower($l['lieu'], 'UTF-8') === $demande) {
@@ -242,7 +241,7 @@ final class AnnonceController extends Controller
         Pdf::download($html, $filename);
     }
 
-    /** Export Excel (CSV) des annonces du membre connecté, et seulement les siennes. */
+    /** Export Excel (CSV) des annonces du membre connecté. */
     public function mineCsv(): void
     {
         Auth::require();
@@ -278,11 +277,11 @@ final class AnnonceController extends Controller
         return Auth::check() && Auth::id() === $annonce->getIdUtilisateur();
     }
 
-    /** Annonce visible par l'utilisateur actuel, sinon 404 (utilisé par show() et pdf()). */
+    /** Annonce visible par l'utilisateur actuel, sinon 404. */
     private function findVisibleOr404(int $id): Annonce
     {
         $annonce = $this->findOr404($id);
-        // Une annonce signalée est cachée au public (visible par son auteur et l'administrateur).
+        // Annonce signalée : visible seulement par son auteur et l'administrateur.
         if ($annonce->getStatut() === 'signalée' && !$this->isOwner($annonce) && !Auth::isAdmin()) {
             $this->abort404();
         }

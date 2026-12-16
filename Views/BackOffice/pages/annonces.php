@@ -35,7 +35,7 @@ $retour = http_build_query($query + ['p' => $result['page']]);   // pour revenir
 <?php if (!$result['items']): ?>
     <section class="panel"><?= empty_state('empty', t('admin.no_listing')) ?></section>
 <?php else: ?>
-<?php /* Les cases du tableau sont reliées à ce formulaire par form="bulk" : un formulaire ne peut pas en contenir un autre. */ ?>
+<?php /* Cases reliées par form="bulk" : un formulaire ne peut pas en contenir un autre. */ ?>
 <form class="bulk" id="bulk" method="post" action="<?= e(url('admin-annonces-bulk')) ?>">
     <?= csrf_field() ?><input type="hidden" name="retour" value="<?= e($retour) ?>">
     <label class="check"><input type="checkbox" data-check-all> <?= e(t('admin.select_all')) ?></label>

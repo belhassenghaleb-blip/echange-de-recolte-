@@ -4,7 +4,7 @@
 /** @var int $moi */
 $jeSuisVendeur = (int) $conversation->getExtra('idVendeur') === $moi;
 $autre = $conversation->getExtra($jeSuisVendeur ? 'membreNom' : 'vendeurNom');
-// Une annonce signalée est cachée : pas de lien pour l'acheteur (il aurait une page 404).
+// Annonce signalée : pas de lien pour l'acheteur (page 404).
 $lienAnnonce = $jeSuisVendeur || $conversation->getExtra('statutAnnonce') !== 'signalée';
 ?>
 <a class="back" href="<?= e(url('messages')) ?>"><?= e(t('message.back')) ?></a>

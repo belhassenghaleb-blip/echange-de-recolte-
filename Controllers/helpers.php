@@ -7,12 +7,10 @@ function config(string $key, mixed $default = null): mixed
     return Config::get($key, $default);
 }
 
-
 function e(mixed $value): string
 {
     return htmlspecialchars((string) $value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
 }
-
 
 function url(string $page, array $params = []): string
 {
@@ -25,16 +23,14 @@ function redirect(string $page, array $params = []): never
     exit;
 }
 
-
-
-// Renvoie $_GET[$key] seulement si c'est une chaîne (?q[]=x donne un tableau => $default)
+// Paramètre GET texte, sinon $default (?q[]=x refusé).
 function get_string(string $key, string $default = ''): string
 {
     $value = $_GET[$key] ?? null;
     return is_string($value) ? $value : $default;
 }
 
-// Numéro de page >= 1 : uniquement des chiffres, sinon 1
+// Numéro de page >= 1, sinon 1.
 function get_page(): int
 {
     $p = get_string('p', '1');
@@ -61,8 +57,6 @@ function consume_flashes(): array
     return $messages;
 }
 
-
-
 function csrf_token(): string
 {
     if (!isset($_SESSION['csrf']) || !is_string($_SESSION['csrf']) || $_SESSION['csrf'] === '') {
@@ -86,9 +80,7 @@ function verify_csrf(): void
     }
 }
 
-
-
-// Date dans le format de la langue : « 15/12/2026 » (français, arabe) ou « 15 Dec 2026 » (anglais)
+// Date selon la langue : « 15/12/2026 » (fr, ar) ou « 15 Dec 2026 » (en).
 function date_format_lang(): string
 {
     return lang() === 'en' ? 'j M Y' : 'd/m/Y';
@@ -106,28 +98,20 @@ function datetime_text(DateTimeImmutable $d): string
     return t('date.at', ['date' => $d->format(date_format_lang()), 'time' => $d->format('H:i')]);
 }
 
-/**
- * Date + heure « 08/12/2026 à 14:05 », EXACTEMENT comme la base l'a renvoyée :
- * on ne fait que réordonner le texte « 2026-12-08 14:05:00 », sans conversion de fuseau horaire.
- */
+/** Date et heure « 08/12/2026 à 14:05 », sans conversion de fuseau horaire. */
 function datetime_fr(string $datetime): string
 {
     $d = DateTimeImmutable::createFromFormat('Y-m-d H:i:s', $datetime);
     return $d ? datetime_text($d) : '';
 }
 
-
-/**
- * Texte d'une notification dans la langue du site, construit à partir de son type et du titre de l'annonce.
- * Repli : le message enregistré en base (en français).
- */
+/** Texte d'une notification dans la langue du site ; à défaut, le message enregistré en base. */
 function notif_text(Models\Notification $n): string
 {
     $cle = 'notif.type.' . $n->getType();
     $titre = (string) $n->getExtra('titreAnnonce', '');
     return $titre !== '' && lang_find($cle) !== null ? t($cle, ['title' => $titre]) : $n->getMessage();
 }
-
 
 // Quantité sans zéros inutiles : « 1 250,5 » (français, arabe) ou « 1,250.5 » (anglais)
 function qty(float $value): string
@@ -157,17 +141,14 @@ function status_badge(string $status): string
     return '<span class="badge badge-' . $class . '">' . e(t_value('status', $status)) . '</span>';
 }
 
-// Icône SVG de l'administration (un <symbol> de icons.svg). Décorative : toujours accompagnée d'un texte ou d'un aria-label.
+// Icône SVG décorative : toujours accompagnée d'un texte ou d'un aria-label.
 function icon(string $name): string
 {
     return '<svg class="icon" aria-hidden="true" focusable="false"><use href="'
         . e(asset('Views/BackOffice/assets/img/icons.svg') . '#' . $name) . '"></use></svg>';
 }
 
-/**
- * En-tête de colonne triable : un clic trie par cette colonne, un deuxième clic inverse le sens.
- * $sort vient de ListController::listVars(). $desc = premier sens décroissant (dates, nombres).
- */
+/** En-tête triable : un deuxième clic inverse le sens. $desc = premier sens décroissant. */
 function sort_th(string $label, string $col, array $sort, bool $desc = false): string
 {
     $actif = $sort['tri'] === $col;
@@ -184,8 +165,7 @@ function empty_state(string $icon, string $text): string
     return '<div class="empty"><span class="empty-art">' . icon($icon) . '</span><p>' . e($text) . '</p></div>';
 }
 
-// Adresse d'un fichier CSS/JS + sa date de modification (« style.css?v=1765050000 ») :
-// dès que le fichier change, l'adresse change, donc le navigateur recharge la nouvelle version.
+// Adresse d'un CSS/JS avec sa date de modification : évite une ancienne version en cache.
 function asset(string $path): string
 {
     $file = __DIR__ . '/../' . $path;
@@ -197,7 +177,7 @@ function photo_url(string $photo): string
     return 'uploads/annonces/' . rawurlencode($photo);
 }
 
-// Texte => « slug » pour un nom de fichier : minuscules, lettres, chiffres et tirets (« Tomates de Béja » => « tomates-de-beja »)
+// Nom de fichier : « Tomates de Béja » => « tomates-de-beja ».
 function slugify(string $text, int $max = 50): string
 {
     $accents = [
@@ -214,27 +194,27 @@ function slugify(string $text, int $max = 50): string
 
 // ---- Google Maps (sans clé API). Dans les vues, toujours afficher le résultat avec e().
 
-// Texte recherché sur la carte : « <lieu>, Tunisie » (ou « Tunisie » si le lieu est vide)
+// Recherche sur la carte : « <lieu>, Tunisie ».
 function maps_query(string $lieu): string
 {
     $lieu = trim($lieu);
     if ($lieu === '') {
         return 'Tunisie';
     }
-    // Évite « Tunis, Tunisie, Tunisie » si l'utilisateur a déjà écrit le pays
+    // Évite « Tunis, Tunisie, Tunisie ».
     if (mb_stripos($lieu, 'tunisie', 0, 'UTF-8') !== false) {
         return $lieu;
     }
     return $lieu . ', Tunisie';
 }
 
-// Lien officiel « Rechercher sur Google Maps » (s'ouvre dans un nouvel onglet)
+// Lien de recherche Google Maps.
 function maps_url(string $lieu): string
 {
     return 'https://www.google.com/maps/search/?api=1&query=' . rawurlencode(maps_query($lieu));
 }
 
-// Adresse de la carte intégrée (iframe), zoom limité entre 1 et 20, textes de Google dans la langue du site (hl)
+// Carte intégrée (iframe) : zoom de 1 à 20, langue du site.
 function maps_embed_url(string $lieu, int $zoom = 11): string
 {
     $zoom = max(1, min(20, $zoom));

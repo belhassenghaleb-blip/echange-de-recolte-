@@ -3,7 +3,6 @@ declare(strict_types=1);
 
 namespace Controllers;
 
-
 final class Validator
 {
     /** Quantité max (même limite que la contrainte CHECK de la table annonce). */
@@ -31,7 +30,7 @@ final class Validator
         }
         self::length($err, 'produit', $v['produit'], 2, 60, 'product');
         self::length($err, 'description', $v['description'], 10, 1000, 'description');
-        // Uniquement des chiffres, avec au plus 2 décimales (DECIMAL(10,2)) : refuse « 1e5 », « abc », « INF », « -3 »
+        // Chiffres avec au plus 2 décimales : refuse « 1e5 », « INF », « -3 ».
         if (!isset($err['quantite'])
             && (preg_match('/^\d{1,6}(?:\.\d{1,2})?\z/', $v['quantite']) !== 1
                 || (float) $v['quantite'] <= 0
@@ -66,7 +65,7 @@ final class Validator
     public static function message(array $in): array
     {
         $err = [];
-        // Un retour à la ligne est envoyé « \r\n » : il compte pour 1 caractère, comme dans le navigateur.
+        // « \r\n » compte pour 1 caractère, comme dans le navigateur.
         $v = ['message' => str_replace("\r\n", "\n", self::field($in, 'message', $err))];
         if (!isset($err['message']) && $v['message'] === '') {
             $err['message'] = t('form.message_required');
@@ -75,10 +74,7 @@ final class Validator
         return [$err, $v];
     }
 
-    /**
-     * Lit un champ du formulaire sans jamais faire (string) sur un tableau.
-     * Renvoie la valeur nettoyée (trim), ou '' + une erreur si le champ n'est pas un texte UTF-8.
-     */
+    /** Valeur nettoyée d'un champ, ou '' et une erreur si ce n'est pas un texte UTF-8. */
     private static function field(array $in, string $key, array &$err): string
     {
         $value = $in[$key] ?? '';

@@ -3,7 +3,6 @@ declare(strict_types=1);
 
 namespace Controllers;
 
-
 final class Upload
 {
     private const MAX_SIZE = 5 * 1024 * 1024;
@@ -19,30 +18,30 @@ final class Upload
 
     public static function save(array $file): string
     {
-        // 1. Code d'erreur PHP : un message clair pour chaque cas
+        // Code d'erreur PHP
         $error = $file['error'] ?? UPLOAD_ERR_NO_FILE;
         if ($error !== UPLOAD_ERR_OK) {
             throw new \InvalidArgumentException(self::errorMessage($error));
         }
 
-        // 2. Le fichier doit vraiment venir d'un formulaire d'upload (pas d'un chemin inventé)
+        // Fichier issu d'un vrai envoi de formulaire
         $tmp = $file['tmp_name'] ?? '';
         if (!is_string($tmp) || !is_uploaded_file($tmp)) {
             throw new \InvalidArgumentException(t('upload.failed'));
         }
 
-        // 3. Taille maximale
+        // Taille maximale
         if (!is_int($file['size'] ?? null) || $file['size'] > self::MAX_SIZE || filesize($tmp) > self::MAX_SIZE) {
             throw new \InvalidArgumentException(t('upload.too_big'));
         }
 
-        // 4. Extension du nom envoyé : doit être dans la liste autorisée
+        // Extension autorisée
         $extension = strtolower(pathinfo((string) ($file['name'] ?? ''), PATHINFO_EXTENSION));
         if (!in_array($extension, self::EXTENSIONS, true)) {
             throw new \InvalidArgumentException(t('upload.bad_format'));
         }
 
-        // 5. Vrai type MIME, lu dans le contenu du fichier (pas dans son nom)
+        // Type MIME lu dans le contenu, pas dans le nom
         $mime = (new \finfo(FILEINFO_MIME_TYPE))->file($tmp);
         if (!is_string($mime) || !isset(self::TYPES[$mime]) || getimagesize($tmp) === false) {
             throw new \InvalidArgumentException(t('upload.bad_format'));
@@ -50,7 +49,7 @@ final class Upload
         if (!is_dir(self::dir())) {
             mkdir(self::dir(), 0775, true);
         }
-        // 6. Nom aléatoire + extension déduite du type MIME détecté (jamais du nom envoyé)
+        // Nom aléatoire, extension déduite du type MIME
         $name = bin2hex(random_bytes(16)) . '.' . self::TYPES[$mime];
         if (!move_uploaded_file($tmp, self::dir() . $name)) {
             throw new \InvalidArgumentException(t('upload.not_saved'));
@@ -59,16 +58,15 @@ final class Upload
     }
 
     /**
-     * Vrai si $name est un simple nom de fichier du dossier uploads/annonces (protection path traversal).
-     * basename() retire tout chemin : "../config.php" devient "config.php", donc différent => refusé.
-     * Un nom qui commence par un point (.htaccess, .gitkeep) est aussi refusé.
+     * Vrai si $name est un simple nom de fichier (protection path traversal). Refuse aussi les fichiers cachés
+     * (.htaccess, .gitkeep).
      */
     public static function isSafeName(string $name): bool
     {
         return $name !== '' && basename($name) === $name && $name[0] !== '.';
     }
 
-    /** Chemin complet de la photo sur le disque, ou null si le nom est refusé ou si le fichier n'existe pas. */
+    /** Chemin de la photo, ou null si le nom est refusé ou le fichier absent. */
     public static function path(string $name): ?string
     {
         if (!self::isSafeName($name)) {
@@ -78,7 +76,7 @@ final class Upload
         return $path !== false && is_file($path) ? $path : null;
     }
 
-    /** Supprime une photo, uniquement si son nom est un simple nom de fichier du dossier uploads/annonces. */
+    /** Supprime une photo si son nom est valide. */
     public static function delete(string $name): void
     {
         $path = self::path($name);

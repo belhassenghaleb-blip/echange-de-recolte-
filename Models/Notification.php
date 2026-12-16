@@ -3,11 +3,7 @@ declare(strict_types=1);
 
 namespace Models;
 
-/**
- * Une notification envoyée à un membre (table notification).
- * On ne stocke pas d'URL : la page à ouvrir est reconstruite à partir du type
- * et des identifiants (idAnnonce, idConversation), après vérification des droits.
- */
+/** Notification d'un membre. Aucune URL stockée : la page est déduite du type et des identifiants. */
 class Notification extends Entity
 {
     public const TYPES = [
@@ -39,7 +35,7 @@ class Notification extends Entity
         $this->idAnnonce        = (int) ($d['idAnnonce'] ?? 0);
         $this->idConversation   = isset($d['idConversation']) ? (int) $d['idConversation'] : null;
         $this->lue              = (bool) ($d['lue'] ?? false);
-        // Date telle que la base la renvoie (calculée par NOW() côté SQL, jamais par PHP).
+        // Date calculée par la base (NOW()).
         $this->dateNotification = (string) ($d['dateNotification'] ?? '');
         $this->extra            = array_diff_key($d, array_flip(self::COLUMNS));
     }

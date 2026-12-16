@@ -34,7 +34,7 @@ final class ConversationController extends Controller
         ]);
     }
 
-    /** Une conversation. L'ouvrir marque comme lus les messages reçus et la notification liée. */
+    /** Affiche une conversation ; marque ses messages reçus et sa notification comme lus. */
     public function show(): void
     {
         Auth::require();
@@ -44,7 +44,7 @@ final class ConversationController extends Controller
         $this->conversations->markRead($id, Auth::id());
         (new NotificationCRUD())->markConversationRead($id, Auth::id());
 
-        // Texte d'un envoi refusé : réaffiché une seule fois pour ne pas le perdre.
+        // Texte d'un envoi refusé, réaffiché une seule fois.
         $brouillon = $_SESSION['brouillon'][$id] ?? '';
         unset($_SESSION['brouillon'][$id]);
 
@@ -58,7 +58,7 @@ final class ConversationController extends Controller
         ]);
     }
 
-    /** Bouton « Contacter le vendeur » : ouvre la conversation de ce membre, ou la crée. */
+    /** « Contacter le vendeur » : ouvre ou crée la conversation. */
     public function contact(): void
     {
         $this->requirePost();
@@ -81,7 +81,7 @@ final class ConversationController extends Controller
         redirect('conversation', ['id' => $this->conversations->openOrCreate($annonce->getIdAnnonce(), Auth::id())]);
     }
 
-    /** Envoyer un message (puis redirection : recharger la page ne renvoie pas le message). */
+    /** Envoi d'un message, puis redirection (pas de double envoi). */
     public function send(): void
     {
         $this->requirePost();
@@ -94,7 +94,7 @@ final class ConversationController extends Controller
         if ($errors) {
             flash('error', implode(' ', $errors));
         } elseif (!$this->conversations->addMessage($conversation, Auth::id(), $values['message'])) {
-            // L'expéditeur vient TOUJOURS de la session, jamais du formulaire.
+            // L'expéditeur vient de la session, jamais du formulaire.
             flash('error', t('message.too_many', ['max' => ConversationCRUD::MAX_PAR_MINUTE]));
             $errors = ['message' => 'limite'];
         }

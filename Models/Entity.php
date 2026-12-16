@@ -3,7 +3,6 @@ declare(strict_types=1);
 
 namespace Models;
 
-
 abstract class Entity implements \ArrayAccess
 {
     /** Colonnes supplémentaires venant d'une jointure (ex. auteurNom, nbEnAttente). */

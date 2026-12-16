@@ -6,7 +6,7 @@ document.addEventListener('DOMContentLoaded', function () {
         dropdowns.forEach(function (d) { if (!d.contains(ev.target)) { d.open = false; } });
     });
 
-    // ---- Menu latéral sur mobile : tiroir par-dessus la page, qui est bloquée pendant ce temps
+    // ---- Menu mobile : tiroir, page bloquée derrière
     var root = document.documentElement;
     var sidebar = document.getElementById('sidebar');
     var page = document.querySelector('.main');
@@ -26,7 +26,7 @@ document.addEventListener('DOMContentLoaded', function () {
     });
     small.addEventListener('change', closeMenu);   // fenêtre agrandie ou téléphone tourné
 
-    // ---- Menu latéral sur grand écran : réduit aux icônes, choix gardé dans le navigateur
+    // ---- Menu réduit aux icônes (grand écran), choix mémorisé
     var navBtn = document.querySelector('[data-nav-toggle]');
     function isMini() { return root.classList.contains('nav-mini') && !small.matches; }
     function labelNav() {
@@ -44,7 +44,7 @@ document.addEventListener('DOMContentLoaded', function () {
     });
     labelNav();
 
-    // Infobulles du menu réduit, à la souris et au clavier (le texte est déjà lu par les lecteurs d'écran)
+    // Infobulles du menu réduit, à la souris et au clavier
     var tip = document.createElement('div');
     tip.className = 'nav-tip';
     tip.hidden = true;
@@ -57,7 +57,7 @@ document.addEventListener('DOMContentLoaded', function () {
         tip.textContent = ev.currentTarget.dataset.tip;
         tip.hidden = false;
         tip.style.top = Math.max(4, box.top + (box.height - tip.offsetHeight) / 2) + 'px';
-        // largeur finale lue dans le CSS : reste juste pendant l'animation, à gauche comme à droite (arabe)
+        // largeur finale lue dans le CSS : juste aussi pendant l'animation et en arabe
         tip.style.insetInlineStart = 'calc(' + getComputedStyle(sidebar).getPropertyValue('--nav') + ' + 6px)';
     }
     sidebar.querySelectorAll('[data-tip]').forEach(function (el) {
@@ -77,7 +77,7 @@ document.addEventListener('DOMContentLoaded', function () {
         closeMenu();
     });
 
-    // ---- Messages : un succès disparaît après 5 secondes, sauf si la souris ou le focus est dessus
+    // ---- Messages : un succès disparaît après 5 s, sauf survol ou focus
     document.querySelectorAll('.toast').forEach(function (toast) {
         var timer = null;
         function close() {
@@ -96,12 +96,12 @@ document.addEventListener('DOMContentLoaded', function () {
         }
     });
 
-    // ---- Filtres : le nombre de lignes par page s'applique dès qu'il change
+    // ---- Filtres : lignes par page appliquées dès le changement
     document.querySelectorAll('[data-autosubmit]').forEach(function (select) {
         select.addEventListener('change', function () { select.form.requestSubmit(); });
     });
 
-    // ---- Actions groupées : tout cocher, nombre de cases cochées, boutons actifs s'il y en a au moins une
+    // ---- Actions groupées
     var bulk = document.getElementById('bulk');
     var boxes = document.querySelectorAll('input[name="ids[]"]');
     function checked() { return document.querySelectorAll('input[name="ids[]"]:checked').length; }
@@ -146,7 +146,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
         pending = { form: form, button: button };
         modal.querySelector('[data-confirm-text]').textContent = fillBulk(source.dataset.confirm);
-        // Une suppression est rouge et « définitive » ; les autres actions sont vertes.
+        // Suppression en rouge, autres actions en vert.
         var danger = !button || button.classList.contains('btn-danger');
         modal.querySelector('[data-confirm-warning]').hidden = !danger;
         modal.classList.toggle('modal-danger', danger);

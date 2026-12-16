@@ -62,7 +62,7 @@ document.addEventListener('DOMContentLoaded', function () {
         });
     });
 
-    // Carte des annonces : clic sur une ville => la carte se déplace, sans recharger la page
+    // Carte : changer de ville sans recharger la page
     var frame = document.getElementById('map-frame');
     if (frame) {
         var places = document.querySelectorAll('.map-place');
@@ -71,7 +71,7 @@ document.addEventListener('DOMContentLoaded', function () {
 
         places.forEach(function (link) {
             link.addEventListener('click', function (ev) {
-                // Ctrl/Cmd/Maj + clic ou clic molette : on laisse le navigateur ouvrir le lien normalement
+                // Ctrl, Cmd, Maj ou clic molette : lien normal
                 if (ev.ctrlKey || ev.metaKey || ev.shiftKey || ev.button !== 0) { return; }
                 var embed = link.dataset.embed || '';
                 if (embed.indexOf('https://maps.google.com/') !== 0) { return; } // seulement Google Maps
@@ -97,15 +97,15 @@ document.addEventListener('DOMContentLoaded', function () {
         });
     }
 
-    // ---- Cloche : met à jour le badge rouge toutes les 30 s (seulement si l'onglet est visible).
+    // ---- Cloche : badge mis à jour toutes les 30 s si l'onglet est visible
     var badge = document.querySelector('[data-notif-badge]');
     var bell = badge ? badge.closest('a') : null;
     if (badge && bell && bell.dataset.countUrl) {
         var timer = null;
 
         var afficher = function (n) {
-            badge.textContent = n > 99 ? '99+' : String(n);   // textContent : jamais d'innerHTML
-            badge.hidden = n === 0;                            // badge caché s'il n'y a rien de non lu
+            badge.textContent = n > 99 ? '99+' : String(n);   // jamais d'innerHTML
+            badge.hidden = n === 0;                            // rien de non lu
             bell.setAttribute('aria-label', t('notifications', { n: n }));
         };
 
@@ -115,19 +115,19 @@ document.addEventListener('DOMContentLoaded', function () {
         };
 
         var rafraichir = function () {
-            if (document.visibilityState !== 'visible') { return; }   // onglet caché : on ne fait rien
+            if (document.visibilityState !== 'visible') { return; }   // onglet caché
             fetch(bell.dataset.countUrl, { credentials: 'same-origin', headers: { 'Accept': 'application/json' } })
                 .then(function (r) {
-                    if (r.status === 401) { arreter(); return null; }   // déconnecté : on arrête
+                    if (r.status === 401) { arreter(); return null; }   // déconnecté
                     return r.ok ? r.json() : null;
                 })
                 .then(function (data) {
                     if (data && typeof data.nonLues === 'number') { afficher(data.nonLues); }
                 })
-                .catch(function () { /* réseau coupé : on réessaiera au prochain tour */ });
+                .catch(function () { /* réseau coupé : nouvel essai au prochain tour */ });
         };
 
-        var surVisibilite = function () { rafraichir(); };   // retour sur l'onglet : mise à jour immédiate
+        var surVisibilite = function () { rafraichir(); };   // mise à jour au retour sur l'onglet
 
         timer = setInterval(rafraichir, 30000);
         document.addEventListener('visibilitychange', surVisibilite);

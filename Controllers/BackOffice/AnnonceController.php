@@ -41,7 +41,7 @@ final class AnnonceController extends ListController
         ] + $this->listVars('admin-annonces', $query, 'date'));
     }
 
-    /** Export Excel (CSV) de toutes les annonces correspondant aux filtres actuels, dans le même ordre, sans pagination. */
+    /** Export Excel (CSV) : mêmes filtres et même tri que la liste, sans pagination. */
     public function csv(): void
     {
         Auth::requireAdmin();
@@ -68,7 +68,7 @@ final class AnnonceController extends ListController
         ], $rows);
     }
 
-    /** Rapport PDF (paysage) de toutes les annonces correspondant aux filtres actuels, dans le même ordre. */
+    /** Rapport PDF (paysage) : mêmes filtres et même tri que la liste. */
     public function pdf(): void
     {
         Auth::requireAdmin();
@@ -169,7 +169,7 @@ final class AnnonceController extends ListController
         return array_slice(array_values(array_unique(array_map('intval', $ids))), 0, max(self::PAR_PAGE));
     }
 
-    /** Retour à la page d'où vient l'action. Une liste retrouve ses filtres, son tri et sa page (champ « retour »). */
+    /** Retour à la page d'origine ; le champ « retour » garde les filtres, le tri et la page. */
     private function back(): never
     {
         $from = $_POST['from'] ?? '';
@@ -182,8 +182,7 @@ final class AnnonceController extends ListController
     }
 
     /**
-     * Filtres et tri de la liste, vérifiés (q, statut, categorie + ceux de listParams()).
-     * Partagés par index(), csv() et le rapport PDF : la liste et les exports montrent les mêmes annonces.
+     * Filtres et tri vérifiés, communs à la liste et aux exports.
      * @param ?array $source paramètres à lire (par défaut : l'URL)
      * @return array<string, string>
      */

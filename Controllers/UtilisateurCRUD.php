@@ -17,7 +17,7 @@ class UtilisateurCRUD
                    (SELECT COUNT(*) FROM proposition p WHERE p.idUtilisateur = u.idUtilisateur) AS nbPropositions
             FROM utilisateur u';
 
-    /** Colonnes de tri autorisées (paramètre « tri ») => expression SQL. */
+    /** Tris autorisés (liste blanche) : paramètre « tri » => expression SQL. */
     private const TRIS = [
         'nom'          => "CONCAT(u.prenom, ' ', u.nom)",
         'email'        => 'u.email',

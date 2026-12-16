@@ -3,7 +3,6 @@ declare(strict_types=1);
 
 namespace Models;
 
-
 class Annonce extends Entity
 {
     public const STATUTS = ['active', 'échangée', 'signalée'];
@@ -47,7 +46,6 @@ class Annonce extends Entity
         $this->extra           = array_diff_key($d, array_flip(self::COLUMNS));
     }
 
-  
     public function getIdAnnonce(): ?int        { return $this->idAnnonce; }
     public function getIdUtilisateur(): int     { return $this->idUtilisateur; }
     public function getTitre(): string          { return $this->titre; }
@@ -63,7 +61,6 @@ class Annonce extends Entity
     public function getStatut(): string         { return $this->statut; }
     public function getNbSignalements(): int    { return $this->nbSignalements; }
 
-   
     public function setTitre(string $v): void           { $this->titre = $v; }
     public function setCategorie(string $v): void       { $this->categorie = $v; }
     public function setProduit(string $v): void         { $this->produit = $v; }

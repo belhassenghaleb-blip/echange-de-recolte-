@@ -3,10 +3,7 @@ declare(strict_types=1);
 
 namespace Models;
 
-/**
- * Une conversation entre un membre intéressé (idMembre) et le vendeur d'une annonce
- * (table conversation). Le vendeur n'est pas stocké : c'est l'auteur de l'annonce.
- */
+/** Conversation entre un membre intéressé (idMembre) et le vendeur, auteur de l'annonce. */
 class Conversation extends Entity
 {
     private const COLUMNS = ['idConversation', 'idAnnonce', 'idMembre', 'dateCreation', 'dateDernierMessage'];

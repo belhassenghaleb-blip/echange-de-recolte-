@@ -13,3 +13,14 @@ config.local.php
 .vscode/
 .idea/
 *.log
+
+# Sauvegardes, fichiers temporaires et captures de test
+*.bak
+*.sql.bak
+*.tmp
+*.swp
+*~
+captures/
+screenshots/
+Thumbs.db
+desktop.ini

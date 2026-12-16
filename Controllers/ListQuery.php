@@ -5,7 +5,7 @@ namespace Controllers;
 
 use PDO;
 
-/** Morceaux de requête communs aux listes filtrées, triées et paginées (annonces, propositions, membres). */
+/** Requêtes communes aux listes filtrées, triées et paginées. */
 trait ListQuery
 {
     /**
@@ -36,7 +36,7 @@ trait ListQuery
     }
 
     /**
-     * ORDER BY à partir de « tri » et « sens ». Seules les expressions de $tris entrent dans le SQL.
+     * ORDER BY selon « tri » et « sens » ; seules les expressions de $tris entrent dans le SQL.
      * @param array<string, string> $tris   paramètre « tri » => expression SQL
      * @param string                $defaut ordre utilisé sans tri choisi
      * @param string                $id     clé primaire : évite un ordre instable entre deux pages
@@ -61,10 +61,7 @@ trait ListQuery
         }
     }
 
-    /**
-     * Dans un LIKE, % et _ sont des jokers : on les protège avec \ pour qu'ils soient
-     * cherchés comme de vrais caractères (ex. q="%" ne doit pas renvoyer toutes les lignes).
-     */
+    /** Échappe % et _ (jokers de LIKE) pour les chercher littéralement. */
     private static function escapeLike(string $value): string
     {
         return addcslashes($value, '\\%_');

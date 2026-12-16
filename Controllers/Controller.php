@@ -5,13 +5,11 @@ namespace Controllers;
 
 use Controllers\FrontOffice\ErrorController;
 
-
 abstract class Controller
 {
-    
     protected function render(string $office, string $view, array $vars = []): void
     {
-        // Données communes à toutes les pages, préparées ici pour que les vues ne fassent qu'afficher.
+        // Données communes à toutes les pages.
         $vars += [
             'user' => current_user(), 'currentPage' => '', 'flashes' => consume_flashes(),
             'lang' => lang(), 'dir' => lang_dir(), 'langLinks' => lang_links(),
@@ -52,7 +50,6 @@ abstract class Controller
         return ($_SERVER['REQUEST_METHOD'] ?? 'GET') === 'POST';
     }
 
-
     protected function requirePost(): void
     {
         if (!$this->isPost()) {
@@ -74,13 +71,11 @@ abstract class Controller
         exit;
     }
 
-  
     protected function id(array $source, string $key = 'id'): int
     {
         $value = $source[$key] ?? null;
 
-        // Accepte uniquement une chaîne composée de chiffres (ex. "42").
-        // Refuse les tableaux (id[]=5), les négatifs, "5abc", " 5", "", etc.
+        // Chiffres uniquement : refuse les tableaux (id[]=5), les négatifs, « 5abc » et la chaîne vide.
         if (!is_string($value) || !ctype_digit($value) || strlen($value) > 10) {
             return 0;
         }

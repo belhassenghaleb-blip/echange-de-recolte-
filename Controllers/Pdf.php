@@ -15,7 +15,7 @@ final class Pdf
         return class_exists(Dompdf::class);
     }
 
-    /** Date et heure de génération, à l'heure de Tunis, dans la langue actuelle (ex. « 06/12/2026 à 21:57 »). */
+    /** Date et heure de génération (heure de Tunis), dans la langue actuelle. */
     public static function generatedAt(): string
     {
         return datetime_text(new \DateTimeImmutable('now', new \DateTimeZone('Africa/Tunis')));
@@ -34,8 +34,8 @@ final class Pdf
         $options = new Options();
         $options->setIsRemoteEnabled(false);          // aucune image/feuille de style chargée depuis Internet
         $options->setIsJavascriptEnabled(false);      // pas de JavaScript dans le PDF
-        $options->setAllowedProtocols(['file://']);   // seulement des fichiers locaux…
-        $options->setChroot([$root]);                 // …et seulement dans le dossier du projet
+        $options->setAllowedProtocols(['file://']);   // fichiers locaux uniquement
+        $options->setChroot([$root]);                 // limités au dossier du projet
         $options->setDefaultFont('DejaVu Sans');      // police avec tous les accents
 
         $dompdf = new Dompdf($options);
@@ -44,8 +44,7 @@ final class Pdf
         $dompdf->render();
 
         if ($pageNumbers) {
-            // Le CSS counter(pages) n'est pas géré par Dompdf : on écrit le numéro après le calcul des pages.
-            // {PAGE_NUM} et {PAGE_COUNT} sont remplacés par Dompdf ; unités en points (1 px CSS = 0,75 pt).
+            // Dompdf ne gère pas counter(pages) : numéros écrits après le calcul des pages (unités en points).
             $canvas = $dompdf->getCanvas();
             $font = $dompdf->getFontMetrics()->getFont('DejaVu Sans');
             $page = with_lang(pdf_lang(), fn() => t('pdf.page'));
@@ -56,7 +55,7 @@ final class Pdf
 
         $pdf = (string) $dompdf->output();
 
-        // Téléchargement : le navigateur enregistre le fichier au lieu de l'ouvrir dans la page
+        // Téléchargement, sans affichage dans le navigateur.
         header('Content-Type: application/pdf');
         header('Content-Disposition: attachment; filename="' . $filename . '"');
         header('Content-Length: ' . strlen($pdf));

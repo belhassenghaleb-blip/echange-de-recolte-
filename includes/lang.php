@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 /**
  * Langues du site : français (défaut), arabe, anglais.
- * Chargé une seule fois, dans index.php, après le démarrage de la session.
  *
  *   t('nav.map')                         texte de la langue actuelle
  *   t('error.min', ['min' => 3])         remplace « :min » par 3
@@ -28,7 +27,7 @@ function lang_valid(mixed $code): ?string
     return is_string($code) && isset(LANGUES[$code]) ? $code : null;
 }
 
-/** Choisit la langue : ?lang= (enregistré en session et en cookie), puis session, puis cookie, puis français. */
+/** Langue choisie : ?lang=, puis session, puis cookie, puis français. */
 function lang_detect(): string
 {
     $choix = lang_valid($_GET['lang'] ?? null);
@@ -151,10 +150,7 @@ function tn(string $key, int $n, array $params = []): string
     return lang_replace($formes[plural_form($n)] ?? $formes['other'], $params + ['n' => $n]);
 }
 
-/**
- * Étiquette d'une valeur fixe de la base (catégorie, unité, statut, rôle).
- * La base et les formulaires gardent la valeur d'origine : seul l'affichage est traduit.
- */
+/** Libellé traduit d'une valeur fixe de la base (catégorie, unité, statut, rôle). */
 function t_value(string $groupe, string $valeur): string
 {
     $text = lang_find($groupe . '.' . $valeur);
@@ -177,7 +173,7 @@ function lang_links(): array
     return $links;
 }
 
-/** Textes utilisés par JavaScript (toutes les clés « js.* »), en JSON sûr à écrire dans une balise <script>. */
+/** Textes JavaScript (clés « js.* »), en JSON sûr pour une balise <script>. */
 function lang_js(): string
 {
     $textes = [];

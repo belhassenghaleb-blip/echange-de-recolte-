@@ -9,21 +9,14 @@ use Models\Notification;
 use PDO;
 
 /**
- * Accès à la table notification.
- *
- * notify() est la SEULE méthode qui crée des notifications : toutes les parties du site
- * (propositions, signalements, messages) l'appellent, il n'y a donc aucun INSERT dupliqué.
- * Config::getConnexion() renvoie toujours la même connexion PDO : si notify() est appelée
- * pendant une transaction (accept(), report()…), elle fait partie de CETTE transaction
- * (en cas d'erreur, le rollBack annule aussi la notification).
- *
- * Toutes les dates sont calculées par MariaDB avec NOW(), jamais par PHP.
+ * Toutes les notifications sont créées ici. Connexion PDO partagée : appelée pendant une transaction,
+ * notify() en fait partie (le rollBack l'annule aussi). Dates calculées par MariaDB (NOW()).
  */
 class NotificationCRUD
 {
     private PDO $db;
 
-    /** Texte de chaque type ; %s = titre de l'annonce (échappé plus tard, à l'affichage, avec e()). */
+    /** Texte par type ; %s = titre de l'annonce (échappé à l'affichage). */
     private const TEXTES = [
         'nouvelle_proposition' => 'Nouvelle proposition reçue pour votre annonce « %s ».',
         'proposition_acceptee' => 'Votre proposition pour « %s » a été acceptée.',
@@ -38,13 +31,9 @@ class NotificationCRUD
         $this->db = Config::getConnexion();
     }
 
-    // ---------------------------------------------------------------- CREATE
+    // ---- Création
 
-    /**
-     * Crée une notification pour $destinataire.
-     * Pour « nouveau_message », il n'y a qu'UNE notification non lue par conversation :
-     * si elle existe déjà, on remonte seulement sa date au lieu d'en créer une autre.
-     */
+    /** Crée une notification. « nouveau_message » : une seule non lue par conversation, dont la date est actualisée. */
     public function notify(int $destinataire, string $type, int $idAnnonce, string $titreAnnonce, ?int $idConversation = null): void
     {
         if (!in_array($type, Notification::TYPES, true)) {
@@ -81,9 +70,7 @@ class NotificationCRUD
     }
 
     /**
-     * Même notification pour TOUS les membres sauf $exclu (ex. l'auteur d'une nouvelle annonce).
-     * UN SEUL « INSERT … SELECT » : MariaDB crée toutes les lignes d'un coup, sans boucle PHP
-     * (1 requête au lieu d'une par membre), avec la même date NOW() pour tout le monde.
+     * Même notification pour tous les membres sauf $exclu, en une seule requête.
      * @return int nombre de notifications créées
      */
     public function notifyAllExcept(int $exclu, string $type, int $idAnnonce, string $titreAnnonce): int
@@ -105,11 +92,11 @@ class NotificationCRUD
         return $stmt->rowCount();
     }
 
-    // ------------------------------------------------------------------ READ
+    // ---- Lecture
 
     /**
-     * Notifications d'un membre, les plus récentes d'abord, page par page.
-     * Le titre de l'annonce (titreAnnonce) sert à écrire le texte dans la langue du membre : voir notif_text().
+     * Notifications d'un membre, les plus récentes d'abord. titreAnnonce sert à traduire le texte : voir
+     * notif_text().
      */
     public function findByUser(int $idUtilisateur, int $page, int $perPage): array
     {
@@ -136,7 +123,7 @@ class NotificationCRUD
         ];
     }
 
-    /** Une notification, SEULEMENT si elle appartient à ce membre (sinon null → 404). */
+    /** Notification si elle appartient à ce membre, sinon null. */
     public function findForUser(int $idNotification, int $idUtilisateur): ?Notification
     {
         $stmt = $this->db->prepare('SELECT * FROM notification WHERE idNotification = :id AND idUtilisateur = :u');
@@ -159,11 +146,10 @@ class NotificationCRUD
         return (int) $stmt->fetchColumn();
     }
 
-    // ---------------------------------------------------------------- UPDATE
+    // ---- Mise à jour
 
     /**
-     * Marque UNE notification comme lue. Le « AND idUtilisateur = :u » empêche de modifier
-     * la notification d'un autre membre, même en changeant l'id dans le formulaire (IDOR).
+     * Marque une notification comme lue ; le filtre idUtilisateur protège contre l'IDOR.
      * @return bool true si la notification appartient bien à ce membre
      */
     public function markRead(int $idNotification, int $idUtilisateur): bool
@@ -176,7 +162,7 @@ class NotificationCRUD
         return true;
     }
 
-    /** Le membre lit la conversation : sa notification « nouveau_message » devient lue aussi. */
+    /** Marque comme lue la notification « nouveau_message » de cette conversation. */
     public function markConversationRead(int $idConversation, int $idUtilisateur): void
     {
         $this->db->prepare('UPDATE notification SET lue = 1 WHERE idConversation = :c AND idUtilisateur = :u AND lue = 0')

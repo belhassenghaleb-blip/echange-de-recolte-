@@ -9,11 +9,8 @@ use Models\Message;
 use PDO;
 
 /**
- * Accès aux tables conversation et message.
- *
- * Les deux seuls participants d'une conversation sont idMembre (le membre intéressé)
- * et l'auteur de l'annonce (le vendeur). Toutes les dates et l'anti-spam sont calculés
- * par MariaDB avec NOW(), jamais par PHP.
+ * Tables conversation et message. Participants : idMembre (acheteur) et l'auteur de l'annonce (vendeur).
+ * Dates et anti-spam calculés par MariaDB (NOW()).
  */
 class ConversationCRUD
 {
@@ -36,12 +33,11 @@ class ConversationCRUD
         $this->db = Config::getConnexion();
     }
 
-    // ---------------------------------------------------------------- CREATE
+    // ---- Création
 
     /**
-     * Ouvre la conversation de ce membre sur cette annonce, ou la crée.
-     * La contrainte UNIQUE(idAnnonce, idMembre) empêche les doublons, même avec un double clic ;
-     * LAST_INSERT_ID(idConversation) renvoie alors l'id de la conversation existante.
+     * Ouvre ou crée la conversation. UNIQUE(idAnnonce, idMembre) évite les doublons ;
+     * LAST_INSERT_ID(idConversation) renvoie alors l'id existant.
      */
     public function openOrCreate(int $idAnnonce, int $idMembre): int
     {
@@ -53,12 +49,9 @@ class ConversationCRUD
     }
 
     /**
-     * Envoie un message et prévient le destinataire, dans une seule transaction.
-     * $expediteur doit être un participant (vérifié par findForUser() dans le contrôleur).
-     *
-     * Le verrou nommé (GET_LOCK) fait passer les envois d'un même membre un par un :
-     * plusieurs requêtes lancées en même temps ne peuvent pas dépasser la limite anti-spam.
-     *
+     * Envoie un message et prévient le destinataire (même transaction). $expediteur doit être un participant,
+     * vérifié avant l'appel. GET_LOCK traite les envois d'un membre un par un : la limite anti-spam ne peut pas
+     * être dépassée.
      * @return bool false si la limite anti-spam est atteinte (rien n'est enregistré)
      */
     public function addMessage(Conversation $c, int $expediteur, string $contenu): bool
@@ -77,8 +70,7 @@ class ConversationCRUD
 
             $this->db->beginTransaction();
             try {
-                // La conversation est mise à jour en premier : elle est verrouillée jusqu'au commit,
-                // donc deux envois simultanés dans la même conversation ne se bloquent pas entre eux.
+                // Conversation verrouillée en premier : deux envois simultanés ne se bloquent pas entre eux.
                 $this->db->prepare('UPDATE conversation SET dateDernierMessage = NOW() WHERE idConversation = :c')
                          ->execute(['c' => $c->getIdConversation()]);
                 $this->db->prepare('INSERT INTO message (idConversation, idExpediteur, contenu, dateEnvoi)
@@ -105,9 +97,9 @@ class ConversationCRUD
         }
     }
 
-    // ------------------------------------------------------------------ READ
+    // ---- Lecture
 
-    /** Une conversation, SEULEMENT si ce membre y participe (sinon null → 404, protection IDOR). */
+    /** Conversation si ce membre y participe, sinon null (protection IDOR). */
     public function findForUser(int $idConversation, int $idUtilisateur): ?Conversation
     {
         $stmt = $this->db->prepare(self::SELECT . self::FROM . '
@@ -119,8 +111,8 @@ class ConversationCRUD
     }
 
     /**
-     * Conversations d'un membre (comme acheteur ou comme vendeur), la plus récente d'abord.
-     * Une conversation encore vide n'est montrée qu'à celui qui l'a ouverte, pas au vendeur.
+     * Conversations d'un membre, la plus récente d'abord ; une conversation vide n'est visible que par celui
+     * qui l'a ouverte.
      */
     public function findByUser(int $idUtilisateur, int $page, int $perPage): array
     {
@@ -166,7 +158,7 @@ class ConversationCRUD
         return array_map(fn(array $r) => new Message($r), $stmt->fetchAll());
     }
 
-    /** Nombre de messages reçus et non lus, toutes conversations confondues (badge « Messages »). */
+    /** Nombre de messages reçus non lus (badge « Messages »). */
     public function countUnread(int $idUtilisateur): int
     {
         $stmt = $this->db->prepare('SELECT COUNT(*) FROM message msg
@@ -187,9 +179,9 @@ class ConversationCRUD
         return (int) $stmt->fetchColumn();
     }
 
-    // ---------------------------------------------------------------- UPDATE
+    // ---- Mise à jour
 
-    /** Marque comme lus les messages REÇUS (jamais les siens) de cette conversation. */
+    /** Marque comme lus les messages reçus de cette conversation. */
     public function markRead(int $idConversation, int $idUtilisateur): void
     {
         $this->db->prepare('UPDATE message SET lu = 1

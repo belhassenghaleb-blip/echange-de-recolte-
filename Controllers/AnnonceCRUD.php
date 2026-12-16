@@ -7,7 +7,6 @@ use Config;
 use Models\Annonce;
 use PDO;
 
-
 class AnnonceCRUD
 {
     use ListQuery;
@@ -19,7 +18,7 @@ class AnnonceCRUD
                             FROM annonce a
                             INNER JOIN utilisateur u ON u.idUtilisateur = a.idUtilisateur";
 
-    /** Colonnes de tri autorisées (paramètre « tri ») => expression SQL. Rien d'autre n'entre dans ORDER BY. */
+    /** Tris autorisés (liste blanche) : paramètre « tri » => expression SQL. */
     private const TRIS = [
         'id'           => 'a.idAnnonce',
         'titre'        => 'a.titre',
@@ -36,7 +35,7 @@ class AnnonceCRUD
         $this->db = Config::getConnexion();
     }
 
-    // ------------------------------------------------------------------ READ
+    // ---- Lecture
 
     public function find(int $id): ?Annonce
     {
@@ -46,10 +45,8 @@ class AnnonceCRUD
         return $row ? new Annonce($row) : null;
     }
 
-   
     /**
-     * Clause WHERE + paramètres liés pour les filtres (statut, categorie, localisation, q, du, au, signalees).
-     * Partagée par search() (liste paginée) et findAll() (exports) : une seule logique de filtres.
+     * Clause WHERE et paramètres liés, communs à search() et findAll().
      * @return array{0: string, 1: array<string, string>}
      */
     private function where(array $f): array
@@ -117,9 +114,8 @@ class AnnonceCRUD
     }
 
     /**
-     * Nombre d'annonces actives par localisation (page « Carte des annonces »).
-     * TRIM ignore les espaces autour ; la collation utf8mb4_unicode_ci ignore la casse et les accents,
-     * donc « Béja », « beja » et « BEJA » forment un seul groupe. MIN() choisit un nom stable à afficher.
+     * Annonces actives par localisation. La collation ignore la casse et les accents : « Béja » et « beja »
+     * forment un seul groupe.
      * @return array<int, array{lieu: string, nb: int}>
      */
     public function countByLocalisation(): array
@@ -139,8 +135,7 @@ class AnnonceCRUD
     }
 
     /**
-     * Suggestions à base de règles : annonces actives des autres membres,
-     * celles dont la catégorie correspond aux catégories du membre passent en premier.
+     * Suggestions : annonces actives des autres membres, catégories du membre en premier.
      * @return Annonce[]
      */
     public function suggestions(int $idUtilisateur, int $limit): array
@@ -157,15 +152,13 @@ class AnnonceCRUD
         return array_map(fn(array $r) => new Annonce($r), $stmt->fetchAll());
     }
 
-
     public function add(Annonce $a): int
     {
         $sql = 'INSERT INTO annonce
                     (idUtilisateur, titre, categorie, produit, description, quantite, unite, echangeSouhaite, localisation, photo)
                 VALUES
                     (:u, :titre, :cat, :produit, :descr, :qte, :unite, :echange, :loc, :photo)';
-        // L'annonce et les notifications « nouvelle_annonce » sont dans la MÊME transaction :
-        // si l'une échoue, rien n'est enregistré.
+        // Même transaction : l'annonce et ses notifications, ou rien.
         $this->db->beginTransaction();
         try {
             $this->db->prepare($sql)->execute([
@@ -182,7 +175,7 @@ class AnnonceCRUD
             ]);
             $id = (int) $this->db->lastInsertId();
 
-            // Tous les autres membres sont prévenus (l'auteur est exclu).
+            // L'auteur est exclu.
             (new NotificationCRUD())->notifyAllExcept($a->getIdUtilisateur(), 'nouvelle_annonce', $id, $a->getTitre());
 
             $this->db->commit();
@@ -192,7 +185,6 @@ class AnnonceCRUD
             throw $e;
         }
     }
-
 
     public function update(Annonce $a): void
     {
@@ -221,13 +213,12 @@ class AnnonceCRUD
                  ->execute(['s' => $statut, 'id' => $id]);
     }
 
-
     public function delete(int $id): void
     {
         $this->db->prepare('DELETE FROM annonce WHERE idAnnonce = :id')->execute(['id' => $id]);
     }
 
-    // ---- Actions groupées (back office) : une seule requête pour toutes les annonces cochées
+    // ---- Actions groupées
 
     /** Annonces existantes parmi ces identifiants. @param int[] $ids @return Annonce[] */
     public function findMany(array $ids): array
@@ -258,8 +249,6 @@ class AnnonceCRUD
     {
         return implode(',', array_fill(0, count($ids), '?'));
     }
-
-  
 
     /**
      * Qui a signalé ces annonces, et quand (le plus récent d'abord).
@@ -293,9 +282,8 @@ class AnnonceCRUD
         return (bool) $stmt->fetchColumn();
     }
 
-        /**
-     * Signale une annonce (un seul signalement par membre).
-     * Au-delà du seuil (config « report_threshold »), l'annonce devient « signalée ».
+    /**
+     * Un signalement par membre ; au seuil « report_threshold », l'annonce devient « signalée ».
      * @return bool false si le membre avait déjà signalé cette annonce
      */
     public function report(int $idAnnonce, int $idUtilisateur): bool
@@ -314,8 +302,7 @@ class AnnonceCRUD
                                            WHERE idAnnonce = :a AND statut = 'active' AND nbSignalements >= :seuil");
             $passage->execute(['a' => $idAnnonce, 'seuil' => (int) Config::get('report_threshold')]);
 
-            // rowCount() = 1 seulement au moment où l'annonce PASSE de « active » à « signalée » :
-            // l'auteur est prévenu une seule fois, dans la même transaction que le signalement.
+            // rowCount() = 1 seulement au passage de « active » à « signalée » : l'auteur est prévenu une seule fois.
             if ($passage->rowCount() === 1) {
                 $stmt = $this->db->prepare('SELECT idUtilisateur, titre FROM annonce WHERE idAnnonce = :a');
                 $stmt->execute(['a' => $idAnnonce]);
@@ -330,9 +317,7 @@ class AnnonceCRUD
         }
     }
 
-   /**
-     * Statistiques globales des annonces (back office).
-     */
+    /** Statistiques globales des annonces (back office). */
     public function stats(): array
     {
         $row = $this->db->query(

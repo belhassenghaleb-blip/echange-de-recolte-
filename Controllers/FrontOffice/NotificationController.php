@@ -32,11 +32,7 @@ final class NotificationController extends Controller
         ]);
     }
 
-    /**
-     * Ouvrir une notification : POST + CSRF (on MODIFIE la base, donc jamais en GET).
-     * markRead() vérifie que la notification appartient au membre connecté, sinon 404 :
-     * on ne révèle même pas qu'elle existe.
-     */
+    /** Ouvre une notification (POST + CSRF). Celle d'un autre membre donne une 404, sans révéler qu'elle existe. */
     public function open(): void
     {
         $this->requirePost();
@@ -60,10 +56,7 @@ final class NotificationController extends Controller
         redirect('notifications');
     }
 
-    /**
-     * JSON pour la cloche : { "nonLues": n }. Appelé par app.js toutes les 30 s.
-     * Visiteur non connecté → 401 en JSON (pas de redirection vers une page HTML).
-     */
+    /** JSON pour la cloche : { "nonLues": n }, appelé toutes les 30 s. Visiteur : 401 en JSON. */
     public function count(): void
     {
         header('Content-Type: application/json; charset=utf-8');
@@ -75,16 +68,14 @@ final class NotificationController extends Controller
             return;
         }
         $idUtilisateur = Auth::id();
-        // On libère la session tout de suite : les autres requêtes du même membre
-        // (pages ouvertes dans d'autres onglets) ne restent pas bloquées pendant la requête.
+        // Session libérée tout de suite pour ne pas bloquer les autres onglets.
         session_write_close();
 
         echo json_encode(['nonLues' => $this->notifications->countUnread($idUtilisateur)]);
     }
 
     /**
-     * Page à ouvrir, reconstruite à partir du TYPE et des IDS (aucune URL n'est stockée en base).
-     * Les droits sont revérifiés par la page de destination (annonce cachée → 404, conversation → participants).
+     * Page à ouvrir, déduite du type et des identifiants ; elle revérifie elle-même les droits.
      * @return array{0: string, 1: array<string, int>}
      */
     private function cible(Notification $n): array

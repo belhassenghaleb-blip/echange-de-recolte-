@@ -16,13 +16,12 @@ final class StatistiqueCRUD
     public function __construct()
     {
         $this->db = Config::getConnexion();
-        // Date de la base : c'est elle qui date les annonces, les propositions et les signalements.
+        // Date de la base, comme pour les dates enregistrées.
         $this->aujourdhui = new DateTimeImmutable((string) $this->db->query('SELECT CURDATE()')->fetchColumn());
     }
 
     /**
-     * Du 1er du mois à aujourd'hui, comparé aux mêmes jours du mois précédent
-     * (le 31 mars est comparé au 28 ou 29 février : le dernier jour du mois).
+     * Mois en cours comparé aux mêmes jours du mois précédent (31 mars : dernier jour de février).
      * @return array{du: string, au: string, annonces: array, propositions: array, signalements: array}
      *         pour chaque table : total, mois (ce mois-ci) et avant (mois précédent)
      */

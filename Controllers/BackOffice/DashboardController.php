@@ -14,7 +14,7 @@ final class DashboardController extends Controller
 {
     private const RECENTS = 5;
 
-    // Couleurs vérifiées : elles restent distinctes pour les personnes daltoniennes.
+    // Couleurs distinctes pour les personnes daltoniennes.
     private const COULEURS_CATEGORIES = ['graines' => '#e09a10', 'fruits' => '#c0392b', 'légumes' => '#2e9e6b', 'herbes' => '#4b5fc4'];
     private const COULEURS_STATUTS = ['en attente' => '#c98a12', 'acceptée' => '#3f8a4b', 'refusée' => '#b3261e'];
     private const COULEUR = '#4b6b55';
@@ -40,7 +40,7 @@ final class DashboardController extends Controller
     }
 
     /**
-     * Données des quatre graphiques, avec leurs textes dans la langue du site.
+     * Données des quatre graphiques, traduites.
      * type = line | doughnut | bar ; axe = intitulés courts de l'axe (par défaut : labels).
      * @return array<string, array<string, mixed>>
      */
@@ -52,7 +52,7 @@ final class DashboardController extends Controller
             [$annee, $numero] = explode('-', $cle);
             $nom = t_value('month', $numero);
             $labels[] = $nom . ' ' . $annee;
-            // L'année n'est écrite que sous le premier mois et sous janvier.
+            // Année affichée seulement sous le premier mois et sous janvier.
             $axe[] = !$axe || $numero === '01' ? [$nom, $annee] : $nom;
         }
 

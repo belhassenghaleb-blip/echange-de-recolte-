@@ -5,23 +5,20 @@ namespace Controllers\BackOffice;
 
 use Controllers\Controller;
 
-/**
- * Base des pages « liste » de l'administration : lecture et vérification des paramètres communs de l'URL.
- * du, au = période ; tri, sens = colonne et sens du tri ; parPage = lignes par page.
- */
+/** Base des listes de l'administration : paramètres communs de l'URL (du, au, tri, sens, parPage). */
 abstract class ListController extends Controller
 {
     protected const PAR_PAGE = [10, 15, 25, 50, 100];
     protected const PAR_PAGE_DEFAUT = 15;
 
-    /** Texte d'un paramètre, ou '' s'il est absent ou si ce n'est pas une chaîne (?q[]=x). */
+    /** Paramètre texte, ou '' s'il est absent ou invalide (?q[]=x). */
     protected function text(array $source, string $key): string
     {
         $value = $source[$key] ?? '';
         return is_string($value) ? trim($value) : '';
     }
 
-    /** Valeur d'un paramètre seulement si elle fait partie de la liste autorisée, sinon ''. */
+    /** Valeur si elle est dans la liste autorisée, sinon ''. */
     protected function choice(array $source, string $key, array $allowed): string
     {
         $value = $this->text($source, $key);
@@ -29,7 +26,7 @@ abstract class ListController extends Controller
     }
 
     /**
-     * Paramètres communs, vérifiés. Les valeurs vides ou par défaut sont retirées (adresses plus courtes).
+     * Paramètres communs vérifiés, sans les valeurs vides ou par défaut.
      * @param list<string> $colonnes colonnes de tri autorisées
      * @return array<string, string>
      */
@@ -52,10 +49,7 @@ abstract class ListController extends Controller
         ], 'strlen');
     }
 
-    /**
-     * Variables communes des vues de liste : tri affiché (pour sort_th) et lignes par page.
-     * $defaut et $sens = tri utilisé quand rien n'est choisi.
-     */
+    /** Variables communes des vues de liste ; $defaut et $sens = tri par défaut. */
     protected function listVars(string $page, array $query, string $defaut, string $sens = 'desc'): array
     {
         return [

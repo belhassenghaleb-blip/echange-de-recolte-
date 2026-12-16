@@ -5,7 +5,6 @@ namespace Controllers;
 
 use Models\Utilisateur;
 
-
 final class Auth
 {
     public static function login(Utilisateur $u): void

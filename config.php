@@ -13,7 +13,7 @@ final class Config
 
     private static ?PDO $pdo = null;
 
-    // Lit une variable d'environnement ; si elle n'existe pas (cas de XAMPP), renvoie la valeur par défaut
+    // Variable d'environnement, sinon valeur par défaut.
     private static function env(string $name, string $default): string
     {
         $value = getenv($name);
@@ -35,24 +35,23 @@ final class Config
 
     public static function startSession(): void
     {
-        // Si la session est déjà démarrée, on ne fait rien
         if (session_status() === PHP_SESSION_ACTIVE) {
             return;
         }
 
-        // Vrai seulement si le site est ouvert en HTTPS (hébergement)
+        // Vrai en HTTPS.
         $isHttps = !empty($_SERVER['HTTPS']) && strtolower((string) $_SERVER['HTTPS']) !== 'off';
 
         session_set_cookie_params([
-            'lifetime' => 0,         // le cookie disparaît quand on ferme le navigateur
-            'path'     => '/',       // valable sur tout le site
-            'domain'   => '',        // seulement pour le domaine actuel
-            'secure'   => $isHttps,  // en HTTPS : cookie jamais envoyé en clair
-            'httponly' => true,      // JavaScript ne peut pas lire le cookie (protection XSS)
-            'samesite' => 'Lax',     // pas envoyé depuis un autre site (protection CSRF)
+            'lifetime' => 0,         // jusqu'à la fermeture du navigateur
+            'path'     => '/',       // tout le site
+            'domain'   => '',        // domaine actuel
+            'secure'   => $isHttps,  // jamais envoyé en clair si HTTPS
+            'httponly' => true,      // inaccessible à JavaScript (XSS)
+            'samesite' => 'Lax',     // pas envoyé depuis un autre site (CSRF)
         ]);
 
-        ini_set('session.use_strict_mode', '1'); // PHP refuse un identifiant de session inventé
+        ini_set('session.use_strict_mode', '1'); // Refuse un identifiant de session inventé.
         session_start();
     }
 

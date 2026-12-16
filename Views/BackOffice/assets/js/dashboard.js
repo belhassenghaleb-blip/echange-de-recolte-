@@ -114,7 +114,7 @@
         charts.push(new Chart(canvas, types[data.type](data)));
     });
 
-    /* La police arabe peut arriver après le premier dessin : on redessine alors avec la bonne police. */
+    /* Redessine les graphiques quand la police arabe est chargée. */
     if (document.fonts && document.fonts.ready) {
         document.fonts.ready.then(function () { charts.forEach(function (chart) { chart.update('none'); }); });
     }

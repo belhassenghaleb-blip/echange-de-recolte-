@@ -14,7 +14,7 @@
     <ul class="notif-list">
         <?php foreach ($result['items'] as $n): ?>
             <li class="notif<?= $n->isLue() ? '' : ' unread' ?>">
-                <!-- Ouvrir = POST + CSRF : la notification est marquée lue, puis on va sur la bonne page. -->
+                <!-- POST + CSRF : marque la notification comme lue, puis redirige. -->
                 <form method="post" action="<?= e(url('notification-open')) ?>">
                     <?= csrf_field() ?>
                     <input type="hidden" name="id" value="<?= (int) $n->getIdNotification() ?>">

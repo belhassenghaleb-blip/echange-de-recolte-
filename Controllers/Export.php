@@ -33,9 +33,8 @@ final class Export
     }
 
     /**
-     * Protection contre l'injection CSV (« formula injection ») : une cellule texte qui commence
-     * par = + - @ tabulation ou retour chariot est préfixée par une apostrophe, pour qu'Excel
-     * l'affiche comme du texte au lieu de l'exécuter (ex. =HYPERLINK(...) ou =1+1).
+     * Protection contre l'injection CSV : un texte commençant par = + - @, tabulation ou retour chariot est
+     * préfixé d'une apostrophe.
      */
     public static function cell(int|string $value): int|string
     {
@@ -45,14 +44,14 @@ final class Export
         return $value;
     }
 
-    /** Nombre décimal au format d'Excel français : virgule, sans séparateur de milliers (2.5 => « 2,5 »). */
+    /** Nombre au format d'Excel français : « 2,5 ». */
     public static function number(float $value): string
     {
         $text = number_format($value, 2, ',', '');
         return rtrim(rtrim($text, '0'), ',');
     }
 
-    /** Date « 06/12/2026 », reconnue par Excel : même format dans toutes les langues du site. */
+    /** Date « 06/12/2026 », reconnue par Excel dans toutes les langues. */
     public static function date(string $datetime): string
     {
         $t = strtotime($datetime);

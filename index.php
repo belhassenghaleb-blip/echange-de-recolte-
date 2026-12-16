@@ -11,7 +11,7 @@ header('X-Content-Type-Options: nosniff');   // le navigateur ne devine pas le t
 header('X-Frame-Options: DENY');             // interdit d'afficher le site dans une iframe (clickjacking)
 header('Referrer-Policy: same-origin');      // n'envoie pas l'URL de nos pages aux autres sites
 
-// Chargement automatique : Models\Annonce -> Models/Annonce.php ; Controllers\FrontOffice\X -> Controllers/FrontOffice/X.php
+// Chargement automatique : Models\Annonce -> Models/Annonce.php.
 spl_autoload_register(static function (string $class): void {
     $file = __DIR__ . '/' . str_replace('\\', '/', $class) . '.php';
     if (is_file($file)) {
@@ -19,15 +19,14 @@ spl_autoload_register(static function (string $class): void {
     }
 });
 
-// Bibliothèques installées par Composer (Dompdf pour les PDF), seulement si « composer install » a été lancé.
-// Sans vendor/, le site fonctionne : seuls les exports PDF affichent un message.
+// Composer (Dompdf) est facultatif : sans vendor/, seuls les exports PDF sont indisponibles.
 if (is_file(__DIR__ . '/vendor/autoload.php')) {
     require __DIR__ . '/vendor/autoload.php';
 }
 
 $routes = require __DIR__ . '/Controllers/routes.php';
 
-// La page demandée doit être un texte (pas un tableau comme ?page[]=x)
+// Refuse ?page[]=x.
 $page = $_GET['page'] ?? 'annonces';
 if (!is_string($page)) {
     $page = '';
