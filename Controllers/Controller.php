@@ -24,6 +24,12 @@ abstract class Controller
                 'msgNonLus' => Auth::check() ? (new ConversationCRUD())->countUnread(Auth::id()) : 0,
             ];
         }
+        if ($office === 'BackOffice') {
+            $vars += [
+                'parents'     => [],   // pages intermédiaires du fil d'Ariane : [['label' => …, 'url' => …], …]
+                'nbSignalees' => (new AnnonceCRUD())->countReported(),
+            ];
+        }
         extract($vars, EXTR_SKIP);
         ob_start();
         require __DIR__ . '/../Views/' . $office . '/pages/' . $view . '.php';

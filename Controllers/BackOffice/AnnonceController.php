@@ -29,7 +29,7 @@ final class AnnonceController extends Controller
         $query = $this->filters();
 
         $this->render('BackOffice', 'annonces', [
-            'title' => t('listing.page_title'), 'currentPage' => 'admin-annonces',
+            'title' => t('admin.manage'), 'currentPage' => 'admin-annonces',
             'filters' => $query + ['q' => '', 'statut' => '', 'categorie' => ''],
             'query'   => $query,
             'categories' => Config::get('categories'),
@@ -90,6 +90,7 @@ final class AnnonceController extends Controller
 
         $this->render('BackOffice', 'annonce', [
             'title' => $annonce->getTitre(), 'currentPage' => 'admin-annonces',
+            'parents' => [['label' => t('admin.manage'), 'url' => url('admin-annonces')]],
             'annonce'      => $annonce,
             'propositions' => (new PropositionCRUD())->findByAnnonce($annonce->getIdAnnonce()),
         ]);

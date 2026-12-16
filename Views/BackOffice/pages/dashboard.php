@@ -1,4 +1,4 @@
-<h1><?= e(t('admin.dashboard')) ?></h1>
+
 <div class="stats">
     <div class="stat"><strong><?= $stats['total'] ?></strong><?= e(t('admin.stat_listings')) ?></div>
     <div class="stat"><strong><?= $stats['actives'] ?></strong><?= e(t('admin.stat_active')) ?></div>
@@ -11,7 +11,7 @@
 <section class="panel">
     <h2><?= e(t('admin.moderate')) ?></h2>
     <?php if (!$moderation): ?>
-        <p class="muted"><?= e(t('admin.none_reported')) ?></p>
+        <?= empty_state('check', t('admin.none_reported')) ?>
     <?php else: ?>
     <div class="table-wrap"><table class="table">
         <thead><tr><th><?= e(t('field.listing')) ?></th><th><?= e(t('field.author')) ?></th><th><?= e(t('field.reports')) ?></th><th><?= e(t('common.actions')) ?></th></tr></thead>
@@ -19,8 +19,8 @@
         <?php foreach ($moderation as $a): ?>
             <tr>
                 <td><a href="<?= e(url('admin-annonce', ['id' => $a->getIdAnnonce()])) ?>"><?= e($a->getTitre()) ?></a></td>
-                <td><?= e($a->getExtra('auteurNom')) ?></td>
-                <td><?= $a->getNbSignalements() ?></td>
+                <td data-label="<?= e(t('field.author')) ?>"><?= e($a->getExtra('auteurNom')) ?></td>
+                <td data-label="<?= e(t('field.reports')) ?>"><?= $a->getNbSignalements() ?></td>
                 <td class="actions">
                     <form method="post" action="<?= e(url('admin-annonce-status')) ?>">
                         <?= csrf_field() ?><input type="hidden" name="id" value="<?= $a->getIdAnnonce() ?>">
@@ -42,7 +42,7 @@
 <section class="panel">
     <h2><?= e(t('admin.top_products')) ?></h2>
     <?php if (!$topProducts): ?>
-        <p class="muted"><?= e(t('admin.no_data')) ?></p>
+        <?= empty_state('empty', t('admin.no_data')) ?>
     <?php else: ?>
         <ol><?php foreach ($topProducts as $p): ?><li><?= e($p['produit']) ?> — <?= e(tn('count.listings', (int) $p['nb'])) ?></li><?php endforeach; ?></ol>
     <?php endif; ?>

@@ -300,6 +300,12 @@ class AnnonceCRUD
         ];
     }
 
+    /** Nombre d'annonces « signalée » (compteur rouge du menu de l'administration). */
+    public function countReported(): int
+    {
+        return (int) $this->db->query("SELECT COUNT(*) FROM annonce WHERE statut = 'signalée'")->fetchColumn();
+    }
+
     /** Produits les plus publiés. @return array<int, array{produit: string, nb: int}> */
     public function topProducts(int $limit = 5): array
     {

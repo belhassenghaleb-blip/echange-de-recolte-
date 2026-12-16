@@ -1,8 +1,6 @@
 <?php /** @var Models\Annonce $annonce */ ?>
-<p><a href="<?= e(url('admin-annonces')) ?>"><?= e(t('admin.back_list')) ?></a></p>
-<h1><?= e($annonce->getTitre()) ?> <?= status_badge($annonce->getStatut()) ?></h1>
-
 <section class="panel">
+    <h2 class="panel-title"><?= e(t('admin.details')) ?> <?= status_badge($annonce->getStatut()) ?></h2>
     <?php if ($annonce->getPhoto() !== ''): ?><img class="thumb" src="<?= e(photo_url($annonce->getPhoto())) ?>" alt=""><?php endif; ?>
     <p class="description"><?= nl2br(e($annonce->getDescription())) ?></p>
     <ul class="facts">
@@ -17,7 +15,7 @@
     <div class="actions">
         <form class="inline" method="post" action="<?= e(url('admin-annonce-status')) ?>">
             <?= csrf_field() ?><input type="hidden" name="id" value="<?= $annonce->getIdAnnonce() ?>"><input type="hidden" name="from" value="detail">
-            <select name="statut">
+            <select name="statut" aria-label="<?= e(t('field.status')) ?>">
                 <?php foreach (Models\Annonce::STATUTS as $s): ?>
                     <option value="<?= e($s) ?>" <?= $annonce->getStatut() === $s ? 'selected' : '' ?>><?= e(t_value('status', $s)) ?></option>
                 <?php endforeach; ?>
@@ -26,9 +24,9 @@
         </form>
         <form method="post" action="<?= e(url('admin-annonce-delete')) ?>" data-confirm="<?= e(t('admin.confirm_delete')) ?>">
             <?= csrf_field() ?><input type="hidden" name="id" value="<?= $annonce->getIdAnnonce() ?>">
-            <button class="btn btn-danger" type="submit"><?= e(t('common.delete')) ?></button>
+            <button class="btn btn-danger" type="submit"><?= icon('trash') ?> <?= e(t('common.delete')) ?></button>
         </form>
-        <a class="btn btn-light" href="<?= e(url('annonce-pdf', ['id' => $annonce->getIdAnnonce()])) ?>"><?= e(t('common.download_pdf')) ?></a>
+        <a class="btn btn-light" href="<?= e(url('annonce-pdf', ['id' => $annonce->getIdAnnonce()])) ?>"><?= icon('pdf') ?> <?= e(t('admin.sheet_pdf')) ?></a>
     </div>
 </section>
 
@@ -42,18 +40,18 @@
 <section class="panel">
     <h2><?= e(t('admin.proposals', ['n' => count($propositions)])) ?></h2>
     <?php if (!$propositions): ?>
-        <p class="muted"><?= e(t('admin.no_proposals')) ?></p>
+        <?= empty_state('exchange', t('admin.no_proposals')) ?>
     <?php else: ?>
     <div class="table-wrap"><table class="table">
         <thead><tr><th><?= e(t('field.member')) ?></th><th><?= e(t('field.offer')) ?></th><th><?= e(t('field.message')) ?></th><th><?= e(t('common.date')) ?></th><th><?= e(t('field.status')) ?></th></tr></thead>
         <tbody>
         <?php foreach ($propositions as $p): ?>
             <tr>
-                <td><?= e($p->getExtra('auteurNom')) ?></td>
-                <td><?= e($p->getOffre()) ?></td>
-                <td><?= e($p->getMessage()) ?></td>
-                <td><?= e(date_fr($p->getDateProposition())) ?></td>
-                <td><?= status_badge($p->getStatut()) ?></td>
+                <td data-label="<?= e(t('field.member')) ?>"><?= e($p->getExtra('auteurNom')) ?></td>
+                <td data-label="<?= e(t('field.offer')) ?>"><?= e($p->getOffre()) ?></td>
+                <td data-label="<?= e(t('field.message')) ?>"><?= e($p->getMessage()) ?></td>
+                <td data-label="<?= e(t('common.date')) ?>"><?= e(date_fr($p->getDateProposition())) ?></td>
+                <td data-label="<?= e(t('field.status')) ?>"><?= status_badge($p->getStatut()) ?></td>
             </tr>
         <?php endforeach; ?>
         </tbody>

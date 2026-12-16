@@ -157,6 +157,19 @@ function status_badge(string $status): string
     return '<span class="badge badge-' . $class . '">' . e(t_value('status', $status)) . '</span>';
 }
 
+// Icône SVG de l'administration (un <symbol> de icons.svg). Décorative : toujours accompagnée d'un texte ou d'un aria-label.
+function icon(string $name): string
+{
+    return '<svg class="icon" aria-hidden="true" focusable="false"><use href="'
+        . e(asset('Views/BackOffice/assets/img/icons.svg') . '#' . $name) . '"></use></svg>';
+}
+
+// État vide illustré d'une liste de l'administration
+function empty_state(string $icon, string $text): string
+{
+    return '<div class="empty"><span class="empty-art">' . icon($icon) . '</span><p>' . e($text) . '</p></div>';
+}
+
 // Adresse d'un fichier CSS/JS + sa date de modification (« style.css?v=1765050000 ») :
 // dès que le fichier change, l'adresse change, donc le navigateur recharge la nouvelle version.
 function asset(string $path): string

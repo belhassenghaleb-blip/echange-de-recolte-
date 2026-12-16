@@ -13,12 +13,12 @@
 </head>
 <body>
 <?php require __DIR__ . '/partials/sidebar.php'; ?>
-<main class="content">
-    <?php foreach ($flashes as $m): ?>
-        <div class="alert alert-<?= e($m['type']) ?>"><?= e($m['message']) ?></div>
-    <?php endforeach; ?>
-    <?= $content ?>
-</main>
+<div class="main">
+    <?php require __DIR__ . '/partials/topbar.php'; ?>
+    <main class="content"><?= $content ?></main>
+</div>
+<?php require __DIR__ . '/partials/toasts.php'; ?>
+<?php require __DIR__ . '/partials/confirm.php'; ?>
 <script src="<?= e(asset('Views/BackOffice/assets/js/admin.js')) ?>"></script>
 </body>
 </html>
