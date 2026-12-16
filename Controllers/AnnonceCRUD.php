@@ -17,6 +17,17 @@ class AnnonceCRUD
                             FROM annonce a
                             INNER JOIN utilisateur u ON u.idUtilisateur = a.idUtilisateur";
 
+    /** Colonnes de tri autorisées (paramètre « tri ») => expression SQL. Rien d'autre n'entre dans ORDER BY. */
+    private const TRIS = [
+        'id'           => 'a.idAnnonce',
+        'titre'        => 'a.titre',
+        'auteur'       => 'auteurNom',
+        'categorie'    => 'CAST(a.categorie AS CHAR)',
+        'signalements' => 'a.nbSignalements',
+        'statut'       => 'CAST(a.statut AS CHAR)',
+        'date'         => 'a.datePublication',
+    ];
+
     public function __construct()
     {
         $this->db = Config::getConnexion();
@@ -34,7 +45,7 @@ class AnnonceCRUD
 
    
     /**
-     * Clause WHERE + paramètres liés pour les filtres (statut, categorie, localisation, q).
+     * Clause WHERE + paramètres liés pour les filtres (statut, categorie, localisation, q, du, au).
      * Partagée par search() (liste paginée) et findAll() (exports) : une seule logique de filtres.
      * @return array{0: string, 1: array<string, string>}
      */
@@ -58,14 +69,32 @@ class AnnonceCRUD
             $where[] = '(a.titre LIKE :q1 OR a.produit LIKE :q2 OR a.description LIKE :q3)';
             $params['q1'] = $params['q2'] = $params['q3'] = '%' . self::escapeLike($f['q']) . '%';
         }
+        if (!empty($f['du'])) {
+            $where[] = 'a.datePublication >= :du';
+            $params['du'] = $f['du'];
+        }
+        if (!empty($f['au'])) {
+            $where[] = 'a.datePublication < DATE_ADD(:au, INTERVAL 1 DAY)';   // jour de fin compris
+            $params['au'] = $f['au'];
+        }
         return [$where ? ' WHERE ' . implode(' AND ', $where) : '', $params];
+    }
+
+    /** ORDER BY à partir de « tri » et « sens ». Par défaut : les plus récentes d'abord. L'id évite un ordre instable. */
+    private function orderBy(array $f): string
+    {
+        $colonne = self::TRIS[$f['tri'] ?? ''] ?? null;
+        if ($colonne === null) {
+            return ' ORDER BY a.datePublication DESC, a.idAnnonce DESC';
+        }
+        return ' ORDER BY ' . $colonne . (($f['sens'] ?? '') === 'desc' ? ' DESC' : ' ASC') . ', a.idAnnonce DESC';
     }
 
     /** Toutes les annonces correspondant aux filtres, sans pagination (exports CSV / PDF). @return Annonce[] */
     public function findAll(array $f): array
     {
         [$clause, $params] = $this->where($f);
-        $stmt = $this->db->prepare(self::SELECT . $clause . ' ORDER BY a.datePublication DESC');
+        $stmt = $this->db->prepare(self::SELECT . $clause . $this->orderBy($f));
         $stmt->execute($params);
         return array_map(fn(array $r) => new Annonce($r), $stmt->fetchAll());
     }
@@ -81,7 +110,7 @@ class AnnonceCRUD
         $pages = max(1, (int) ceil($total / $perPage));
         $page = min(max(1, $page), $pages);
 
-        $stmt = $this->db->prepare(self::SELECT . $clause . ' ORDER BY a.datePublication DESC LIMIT :lim OFFSET :off');
+        $stmt = $this->db->prepare(self::SELECT . $clause . $this->orderBy($f) . ' LIMIT :lim OFFSET :off');
         foreach ($params as $key => $value) {
             $stmt->bindValue(':' . $key, $value);
         }
@@ -229,6 +258,38 @@ class AnnonceCRUD
     public function delete(int $id): void
     {
         $this->db->prepare('DELETE FROM annonce WHERE idAnnonce = :id')->execute(['id' => $id]);
+    }
+
+    // ---- Actions groupées (back office) : une seule requête pour toutes les annonces cochées
+
+    /** Annonces existantes parmi ces identifiants. @param int[] $ids @return Annonce[] */
+    public function findMany(array $ids): array
+    {
+        if (!$ids) {
+            return [];
+        }
+        $stmt = $this->db->prepare(self::SELECT . ' WHERE a.idAnnonce IN (' . self::marks($ids) . ')');
+        $stmt->execute($ids);
+        return array_map(fn(array $r) => new Annonce($r), $stmt->fetchAll());
+    }
+
+    /** @param int[] $ids liste non vide */
+    public function updateStatusMany(array $ids, string $statut): void
+    {
+        $this->db->prepare('UPDATE annonce SET statut = ? WHERE idAnnonce IN (' . self::marks($ids) . ')')
+                 ->execute([$statut, ...$ids]);
+    }
+
+    /** @param int[] $ids liste non vide */
+    public function deleteMany(array $ids): void
+    {
+        $this->db->prepare('DELETE FROM annonce WHERE idAnnonce IN (' . self::marks($ids) . ')')->execute($ids);
+    }
+
+    /** « ?,?,? » : un paramètre lié par identifiant. */
+    private static function marks(array $ids): string
+    {
+        return implode(',', array_fill(0, count($ids), '?'));
     }
 
   

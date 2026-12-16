@@ -48,6 +48,42 @@ document.addEventListener('DOMContentLoaded', function () {
         }
     });
 
+    // ---- Filtres : le nombre de lignes par page s'applique dès qu'il change
+    document.querySelectorAll('[data-autosubmit]').forEach(function (select) {
+        select.addEventListener('change', function () { select.form.requestSubmit(); });
+    });
+
+    // ---- Actions groupées : tout cocher, nombre de cases cochées, boutons actifs s'il y en a au moins une
+    var bulk = document.getElementById('bulk');
+    var boxes = document.querySelectorAll('input[name="ids[]"]');
+    function checked() { return document.querySelectorAll('input[name="ids[]"]:checked').length; }
+    // Remplace {n} et {status} dans un texte déjà traduit par PHP
+    function fillBulk(text) {
+        if (!bulk) { return text; }
+        var status = bulk.elements.statut;
+        return text.replace('{n}', checked()).replace('{status}', function () {
+            return status.options[status.selectedIndex].text;
+        });
+    }
+    if (bulk) {
+        var all = bulk.querySelector('[data-check-all]');
+        var count = bulk.querySelector('[data-bulk-count]');
+        var refresh = function () {
+            var n = checked();
+            all.checked = n === boxes.length;
+            all.indeterminate = n > 0 && n < boxes.length;
+            count.textContent = fillBulk(count.dataset.bulkCount);
+            bulk.querySelectorAll('button').forEach(function (b) { b.disabled = n === 0; });
+        };
+        all.addEventListener('change', function () {
+            boxes.forEach(function (b) { b.checked = all.checked; });
+            refresh();
+        });
+        boxes.forEach(function (b) { b.addEventListener('change', refresh); });
+        window.addEventListener('pageshow', refresh);   // retour arrière : le navigateur garde les cases cochées
+        refresh();
+    }
+
     // ---- Confirmation : le formulaire (ou le bouton cliqué) porte « data-confirm »
     var modal = document.getElementById('confirm');
     var okBtn = modal.querySelector('[data-confirm-ok]');
@@ -61,7 +97,7 @@ document.addEventListener('DOMContentLoaded', function () {
         ev.preventDefault();
 
         pending = { form: form, button: button };
-        modal.querySelector('[data-confirm-text]').textContent = source.dataset.confirm;
+        modal.querySelector('[data-confirm-text]').textContent = fillBulk(source.dataset.confirm);
         // Une suppression est rouge et « définitive » ; les autres actions sont vertes.
         var danger = !button || button.classList.contains('btn-danger');
         modal.querySelector('[data-confirm-warning]').hidden = !danger;

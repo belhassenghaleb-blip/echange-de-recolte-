@@ -164,6 +164,20 @@ function icon(string $name): string
         . e(asset('Views/BackOffice/assets/img/icons.svg') . '#' . $name) . '"></use></svg>';
 }
 
+/**
+ * En-tête de colonne triable : un clic trie par cette colonne, un deuxième clic inverse le sens.
+ * $sort vient de ListController::listVars(). $desc = premier sens décroissant (dates, nombres).
+ */
+function sort_th(string $label, string $col, array $sort, bool $desc = false): string
+{
+    $actif = $sort['tri'] === $col;
+    $sens = $actif ? ($sort['sens'] === 'asc' ? 'desc' : 'asc') : ($desc ? 'desc' : 'asc');
+    $lien = url($sort['page'], ['tri' => $col, 'sens' => $sens] + $sort['query']);
+    $aria = $actif ? ' aria-sort="' . ($sort['sens'] === 'asc' ? 'ascending' : 'descending') . '"' : '';
+    return '<th scope="col" class="sortable"' . $aria . '><a href="' . e($lien) . '" title="' . e(t('admin.sort_by', ['column' => $label])) . '">'
+        . e($label) . ' ' . icon($actif ? 'sort-' . $sort['sens'] : 'sort') . '</a></th>';
+}
+
 // État vide illustré d'une liste de l'administration
 function empty_state(string $icon, string $text): string
 {

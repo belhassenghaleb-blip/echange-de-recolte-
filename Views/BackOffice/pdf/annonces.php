@@ -1,9 +1,11 @@
 <?php
 /**
  * Rapport PDF (paysage) des annonces filtrées.
- * @var Models\Annonce[] $annonces  @var array<string, string> $filters  @var string $generatedAt
+ * @var Models\Annonce[] $annonces  @var array<string, string> $filters
+ * @var string $sortLabel  @var string $sortDir  @var string $generatedAt
  */
-$labels = ['q' => t('pdf.search'), 'statut' => t('field.status'), 'categorie' => t('field.category')];
+$labels = ['q' => t('pdf.search'), 'statut' => t('field.status'), 'categorie' => t('field.category'),
+           'du' => t('admin.date_from'), 'au' => t('admin.date_to')];
 $groupes = ['statut' => 'status', 'categorie' => 'category'];   // valeurs traduites ; la recherche reste telle quelle
 ?>
 <!DOCTYPE html>
@@ -52,11 +54,16 @@ $groupes = ['statut' => 'status', 'categorie' => 'category'];   // valeurs tradu
             <?= e(t('pdf.no_filter')) ?>
         <?php else: ?>
             <?php $parts = []; foreach ($filters as $key => $value) {
-                $texte = isset($groupes[$key]) ? t_value($groupes[$key], $value) : $value;
+                $texte = match (true) {
+                    isset($groupes[$key])              => t_value($groupes[$key], $value),
+                    in_array($key, ['du', 'au'], true) => date_fr($value),
+                    default                            => $value,
+                };
                 $parts[] = t('pdf.filter', ['name' => $labels[$key] ?? $key, 'value' => $texte]);
             } ?>
             <?= e(implode(', ', $parts)) ?>
         <?php endif; ?>
+        &nbsp;·&nbsp; <?= e(t('admin.sorted_by', ['column' => $sortLabel, 'direction' => $sortDir])) ?>
     </div>
 
     <table>

@@ -24,11 +24,11 @@
                 <td class="actions">
                     <form method="post" action="<?= e(url('admin-annonce-status')) ?>">
                         <?= csrf_field() ?><input type="hidden" name="id" value="<?= $a->getIdAnnonce() ?>">
-                        <input type="hidden" name="statut" value="active"><input type="hidden" name="from" value="list">
+                        <input type="hidden" name="statut" value="active"><input type="hidden" name="from" value="dashboard">
                         <button class="btn btn-light btn-sm" type="submit"><?= e(t('admin.reactivate')) ?></button>
                     </form>
                     <form method="post" action="<?= e(url('admin-annonce-delete')) ?>" data-confirm="<?= e(t('admin.confirm_delete_reported')) ?>">
-                        <?= csrf_field() ?><input type="hidden" name="id" value="<?= $a->getIdAnnonce() ?>">
+                        <?= csrf_field() ?><input type="hidden" name="from" value="dashboard"><input type="hidden" name="id" value="<?= $a->getIdAnnonce() ?>">
                         <button class="btn btn-danger btn-sm" type="submit"><?= e(t('common.delete')) ?></button>
                     </form>
                 </td>

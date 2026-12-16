@@ -41,6 +41,7 @@ return [
     'admin-annonces'       => [BackOffice\AnnonceController::class, 'index'],
     'admin-annonces-csv'   => [BackOffice\AnnonceController::class, 'csv'],
     'admin-annonces-pdf'   => [BackOffice\AnnonceController::class, 'pdf'],
+    'admin-annonces-bulk'  => [BackOffice\AnnonceController::class, 'bulk'],
     'admin-annonce'        => [BackOffice\AnnonceController::class, 'show'],
     'admin-annonce-status' => [BackOffice\AnnonceController::class, 'status'],
     'admin-annonce-delete' => [BackOffice\AnnonceController::class, 'delete'],

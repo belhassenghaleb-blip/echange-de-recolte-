@@ -6,7 +6,6 @@ namespace Controllers\BackOffice;
 use Config;
 use Controllers\AnnonceCRUD;
 use Controllers\Auth;
-use Controllers\Controller;
 use Controllers\Export;
 use Controllers\Pdf;
 use Controllers\PropositionCRUD;
@@ -14,8 +13,14 @@ use Controllers\Upload;
 use Models\Annonce;
 
 /** Back Office : gérer les annonces / supprimer une annonce signalée. */
-final class AnnonceController extends Controller
+final class AnnonceController extends ListController
 {
+    /** Colonnes triables de la liste => intitulé. */
+    private const COLONNES = [
+        'id' => 'field.id', 'titre' => 'field.title', 'auteur' => 'field.author', 'categorie' => 'field.category',
+        'signalements' => 'field.reports', 'statut' => 'field.status', 'date' => 'field.published_on',
+    ];
+
     private AnnonceCRUD $annonces;
 
     public function __construct()
@@ -30,14 +35,13 @@ final class AnnonceController extends Controller
 
         $this->render('BackOffice', 'annonces', [
             'title' => t('admin.manage'), 'currentPage' => 'admin-annonces',
-            'filters' => $query + ['q' => '', 'statut' => '', 'categorie' => ''],
-            'query'   => $query,
+            'filters' => $query + ['q' => '', 'statut' => '', 'categorie' => '', 'du' => '', 'au' => ''],
             'categories' => Config::get('categories'),
-            'result'  => $this->annonces->search($query, get_page(), 15),
-        ]);
+            'result'  => $this->annonces->search($query, get_page(), $this->perPage($query)),
+        ] + $this->listVars('admin-annonces', $query, 'date'));
     }
 
-    /** Export Excel (CSV) de toutes les annonces correspondant aux filtres actuels, sans pagination. */
+    /** Export Excel (CSV) de toutes les annonces correspondant aux filtres actuels, dans le même ordre, sans pagination. */
     public function csv(): void
     {
         Auth::requireAdmin();
@@ -64,7 +68,7 @@ final class AnnonceController extends Controller
         ], $rows);
     }
 
-    /** Rapport PDF (paysage) de toutes les annonces correspondant aux filtres actuels. */
+    /** Rapport PDF (paysage) de toutes les annonces correspondant aux filtres actuels, dans le même ordre. */
     public function pdf(): void
     {
         Auth::requireAdmin();
@@ -77,7 +81,9 @@ final class AnnonceController extends Controller
 
         $html = with_lang(pdf_lang(), fn() => $this->capture('BackOffice', 'annonces', [
             'annonces'    => $this->annonces->findAll($query),
-            'filters'     => $query,
+            'filters'     => array_diff_key($query, ['tri' => 1, 'sens' => 1, 'parPage' => 1]),
+            'sortLabel'   => t(self::COLONNES[$query['tri'] ?? 'date']),
+            'sortDir'     => t(($query['sens'] ?? 'desc') === 'desc' ? 'admin.sort_desc' : 'admin.sort_asc'),
             'generatedAt' => Pdf::generatedAt(),
         ]));
         Pdf::download($html, t('file.report') . '-' . Export::today() . '.pdf', 'landscape', true);
@@ -112,7 +118,7 @@ final class AnnonceController extends Controller
         if (($_POST['from'] ?? '') === 'detail') {
             redirect('admin-annonce', ['id' => $annonce->getIdAnnonce()]);
         }
-        redirect('admin-annonces');
+        $this->back();
     }
 
     public function delete(): void
@@ -124,27 +130,69 @@ final class AnnonceController extends Controller
         Upload::delete($annonce->getPhoto());
         $this->annonces->delete($annonce->getIdAnnonce());
         flash('success', t('admin.deleted'));
-        redirect('admin-annonces');
+        $this->back();
+    }
+
+    /** Actions groupées : changer le statut ou supprimer les annonces cochées. */
+    public function bulk(): void
+    {
+        $this->requirePost();
+        Auth::requireAdmin();
+
+        $annonces = $this->annonces->findMany($this->ids());
+        $ids = array_map(fn(Annonce $a) => $a->getIdAnnonce(), $annonces);
+        $action = $_POST['action'] ?? '';
+        $statut = $this->choice($_POST, 'statut', Annonce::STATUTS);
+
+        if (!$ids) {
+            flash('error', t('admin.bulk_none'));
+        } elseif ($action === 'delete') {
+            $this->annonces->deleteMany($ids);
+            foreach ($annonces as $a) {
+                Upload::delete($a->getPhoto());
+            }
+            flash('success', t('admin.bulk_deleted', ['n' => count($ids)]));
+        } elseif ($action === 'status' && $statut !== '') {
+            $this->annonces->updateStatusMany($ids, $statut);
+            flash('success', t('admin.bulk_updated', ['n' => count($ids), 'status' => t_value('status', $statut)]));
+        } else {
+            flash('error', t('admin.status_invalid'));
+        }
+        $this->back();
+    }
+
+    /** Identifiants cochés : chiffres uniquement, sans doublon, au plus une page entière. @return int[] */
+    private function ids(): array
+    {
+        $ids = is_array($_POST['ids'] ?? null) ? $_POST['ids'] : [];
+        $ids = array_filter($ids, fn(mixed $v) => is_string($v) && ctype_digit($v) && strlen($v) <= 10);
+        return array_slice(array_values(array_unique(array_map('intval', $ids))), 0, max(self::PAR_PAGE));
+    }
+
+    /** Retour à la page d'où vient l'action. La liste retrouve ses filtres, son tri et sa page (champ « retour »). */
+    private function back(): never
+    {
+        if (($_POST['from'] ?? '') === 'dashboard') {
+            redirect('admin');
+        }
+        parse_str($this->text($_POST, 'retour'), $source);
+        $page = $this->id($source, 'p');
+        redirect('admin-annonces', $this->filters($source) + ($page > 1 ? ['p' => $page] : []));
     }
 
     /**
-     * Filtres de la liste lus dans l'URL (q, statut, categorie) et vérifiés.
+     * Filtres et tri de la liste, vérifiés (q, statut, categorie + ceux de listParams()).
      * Partagés par index(), csv() et le rapport PDF : la liste et les exports montrent les mêmes annonces.
+     * @param ?array $source paramètres à lire (par défaut : l'URL)
      * @return array<string, string>
      */
-    private function filters(): array
+    private function filters(?array $source = null): array
     {
-        $query = array_filter([
-            'q'         => trim(get_string('q')),
-            'statut'    => get_string('statut'),
-            'categorie' => get_string('categorie'),
-        ], 'strlen');
-        if (isset($query['statut']) && !in_array($query['statut'], Annonce::STATUTS, true)) {
-            unset($query['statut']);
-        }
-        if (isset($query['categorie']) && !in_array($query['categorie'], Config::get('categories'), true)) {
-            unset($query['categorie']);
-        }
-        return $query;
+        $source ??= $_GET;
+        return array_filter([
+            'q'         => $this->text($source, 'q'),
+            'statut'    => $this->choice($source, 'statut', Annonce::STATUTS),
+            'categorie' => $this->choice($source, 'categorie', Config::get('categories')),
+        ], 'strlen') + $this->listParams($source, array_keys(self::COLONNES));
     }
 }
