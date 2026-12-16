@@ -5,6 +5,7 @@ $menu = [
     'admin-annonces'     => ['icon' => 'listings', 'label' => t('nav.listings')],
     'admin-propositions' => ['icon' => 'exchange', 'label' => t('admin.all_proposals')],
     'admin-signalements' => ['icon' => 'flag', 'label' => t('field.reports')],
+    'admin-membres'      => ['icon' => 'members', 'label' => t('admin.members')],
 ];
 ?>
 <aside class="sidebar" id="sidebar">

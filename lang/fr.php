@@ -299,6 +299,16 @@ return [
     'admin.no_proposal_found' => 'Aucune proposition ne correspond à ces filtres.',
     'admin.reported_by' => 'Signalée par',
     'admin.reports_note' => 'Une annonce réactivée garde son historique de signalements.',
+    'field.email' => 'E-mail',
+    'field.city' => 'Ville',
+    'field.role' => 'Rôle',
+    'admin.members' => 'Membres',
+    'admin.search_member' => 'Nom, e-mail ou ville…',
+    'admin.no_member' => 'Aucun membre ne correspond à cette recherche.',
+    'admin.member_details' => 'Informations du membre',
+    'admin.proposals_sent' => 'Propositions envoyées',
+    'admin.member_listings' => 'Ses annonces (:n)',
+    'admin.member_no_listing' => 'Ce membre n\'a publié aucune annonce.',
 
     // Dates
     'date.at' => ':date à :time',

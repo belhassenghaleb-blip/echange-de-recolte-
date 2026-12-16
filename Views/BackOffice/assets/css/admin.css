@@ -83,6 +83,7 @@ a:focus-visible, button:focus-visible, summary:focus-visible { outline: 2px soli
 .empty-art .icon { stroke-width: 1.5; }
 
 /* ---------- filtres et tableaux ---------- */
+.filters input[type="search"] { min-width: min(15rem, 100%); }
 .filters { display: flex; flex-wrap: wrap; gap: .6rem; margin-bottom: 1rem; }
 .filters input, .filters select, .inline select { max-width: 100%; padding: .45rem .6rem; border: 1px solid var(--field-line); border-radius: var(--radius-sm); background: var(--white); color: inherit; font-family: inherit; font-size: .95rem; }
 .field { display: inline-flex; align-items: center; gap: .45rem; color: var(--muted); font-size: .9rem; }

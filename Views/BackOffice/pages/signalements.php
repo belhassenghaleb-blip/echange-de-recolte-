@@ -42,7 +42,7 @@ $retour = http_build_query($query + ['p' => $result['page']]);   // pour revenir
             <td data-label="<?= e(t('admin.reported_by')) ?>">
                 <ul class="reporters">
                     <?php foreach ($reports[$a->getIdAnnonce()] ?? [] as $r): ?>
-                        <li><bdi><?= e($r['nom']) ?></bdi> <bdi class="muted nowrap"><?= e(datetime_fr($r['date'])) ?></bdi></li>
+                        <li><a href="<?= e(url('admin-membre', ['id' => $r['idUtilisateur']])) ?>"><?= e($r['nom']) ?></a> <bdi class="muted nowrap"><?= e(datetime_fr($r['date'])) ?></bdi></li>
                     <?php endforeach; ?>
                 </ul>
             </td>

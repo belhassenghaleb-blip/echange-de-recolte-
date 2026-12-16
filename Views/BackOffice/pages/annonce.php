@@ -4,7 +4,7 @@
     <?php if ($annonce->getPhoto() !== ''): ?><img class="thumb" src="<?= e(photo_url($annonce->getPhoto())) ?>" alt=""><?php endif; ?>
     <p class="description"><?= nl2br(e($annonce->getDescription())) ?></p>
     <ul class="facts">
-        <li><strong><?= e(t('field.with_colon', ['field' => t('field.author')])) ?></strong> <?= e($annonce->getExtra('auteurNom')) ?> (<?= e($annonce->getExtra('auteurVille')) ?>)</li>
+        <li><strong><?= e(t('field.with_colon', ['field' => t('field.author')])) ?></strong> <a href="<?= e(url('admin-membre', ['id' => $annonce->getIdUtilisateur()])) ?>"><?= e($annonce->getExtra('auteurNom')) ?></a> (<?= e($annonce->getExtra('auteurVille')) ?>)</li>
         <li><strong><?= e(t('field.with_colon', ['field' => t('admin.category_product')])) ?></strong> <?= e(t_value('category', $annonce->getCategorie())) ?> / <?= e($annonce->getProduit()) ?></li>
         <li><strong><?= e(t('field.with_colon', ['field' => t('field.quantity')])) ?></strong> <?= e(qty($annonce->getQuantite())) ?> <?= e(t_value('unit', $annonce->getUnite())) ?></li>
         <li><strong><?= e(t('field.with_colon', ['field' => t('field.wanted')])) ?></strong> <?= e($annonce->getEchangeSouhaite()) ?></li>

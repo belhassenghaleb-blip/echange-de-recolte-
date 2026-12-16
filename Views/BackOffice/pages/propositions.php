@@ -35,7 +35,7 @@
     <?php foreach ($result['items'] as $p): ?>
         <tr>
             <td><a href="<?= e(url('admin-annonce', ['id' => $p->getIdAnnonce()])) ?>"><?= e($p->getExtra('annonceTitre')) ?></a></td>
-            <td data-label="<?= e(t('field.member')) ?>"><?= e($p->getExtra('auteurNom')) ?></td>
+            <td data-label="<?= e(t('field.member')) ?>"><a href="<?= e(url('admin-membre', ['id' => $p->getIdUtilisateur()])) ?>"><?= e($p->getExtra('auteurNom')) ?></a></td>
             <td data-label="<?= e(t('field.offer')) ?>"><bdi><?= e($p->getOffre()) ?></bdi></td>
             <td data-label="<?= e(t('field.message')) ?>"><bdi><?= e($p->getMessage()) ?></bdi></td>
             <td data-label="<?= e(t('common.date')) ?>" class="nowrap"><?= e(date_fr($p->getDateProposition())) ?></td>

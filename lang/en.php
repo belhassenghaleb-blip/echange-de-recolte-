@@ -299,6 +299,16 @@ return [
     'admin.no_proposal_found' => 'No proposal matches these filters.',
     'admin.reported_by' => 'Reported by',
     'admin.reports_note' => 'A reactivated listing keeps its report history.',
+    'field.email' => 'Email',
+    'field.city' => 'City',
+    'field.role' => 'Role',
+    'admin.members' => 'Members',
+    'admin.search_member' => 'Name, email or city…',
+    'admin.no_member' => 'No member matches this search.',
+    'admin.member_details' => 'Member details',
+    'admin.proposals_sent' => 'Proposals sent',
+    'admin.member_listings' => 'Their listings (:n)',
+    'admin.member_no_listing' => 'This member has not published any listing.',
 
     // Dates
     'date.at' => ':date at :time',

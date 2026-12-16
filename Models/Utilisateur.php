@@ -20,6 +20,7 @@ class Utilisateur extends Entity
         $this->email         = (string) ($d['email'] ?? '');
         $this->role          = (string) ($d['role'] ?? 'membre');
         $this->ville         = (string) ($d['ville'] ?? '');
+        $this->extra         = array_diff_key($d, $this->toArray());   // nbAnnonces, nbPropositions
     }
 
     public function getIdUtilisateur(): int { return $this->idUtilisateur; }

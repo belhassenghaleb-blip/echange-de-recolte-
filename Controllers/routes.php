@@ -47,4 +47,6 @@ return [
     'admin-annonce-delete' => [BackOffice\AnnonceController::class, 'delete'],
     'admin-propositions'   => [BackOffice\PropositionController::class, 'index'],
     'admin-signalements'   => [BackOffice\SignalementController::class, 'index'],
+    'admin-membres'        => [BackOffice\MembreController::class, 'index'],
+    'admin-membre'         => [BackOffice\MembreController::class, 'show'],
 ];

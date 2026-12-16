@@ -299,6 +299,16 @@ return [
     'admin.no_proposal_found' => 'لا يوجد اقتراح يطابق معايير التصفية.',
     'admin.reported_by' => 'أبلغ عنه',
     'admin.reports_note' => 'يحتفظ الإعلان المُعاد تنشيطه بسجل بلاغاته.',
+    'field.email' => 'البريد الإلكتروني',
+    'field.city' => 'المدينة',
+    'field.role' => 'الدور',
+    'admin.members' => 'الأعضاء',
+    'admin.search_member' => 'الاسم أو البريد أو المدينة…',
+    'admin.no_member' => 'لا يوجد عضو يطابق هذا البحث.',
+    'admin.member_details' => 'معلومات العضو',
+    'admin.proposals_sent' => 'الاقتراحات المرسلة',
+    'admin.member_listings' => 'إعلاناته (:n)',
+    'admin.member_no_listing' => 'لم ينشر هذا العضو أي إعلان.',
 
     // Dates
     'date.at' => ':date على الساعة :time',
