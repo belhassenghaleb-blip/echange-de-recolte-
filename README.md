@@ -61,6 +61,7 @@ PHP MVC. `config.php` lives at the root, outside the MVC folders.
 config.php                     settings + PDO connection (class Config::getConnexion()), session start
 index.php                      single entry point  (index.php?page=<key>)
 racines_de_demain.sql          database schema + demo data
+demo_tableau_de_bord.sql       optional: 12 months of demo listings for the admin charts
 migrations/                    SQL scripts to update a database created before messages and notifications
 composer.json                  PHP libraries (Dompdf), installed in vendor/ (git-ignored)
 Models/                        entity classes (from the class diagram)
@@ -77,6 +78,7 @@ Controllers/
 ├── ConversationCRUD.php       conversations and their messages
 ├── NotificationCRUD.php       notifications of the members
 ├── UtilisateurCRUD.php        read-only access to users
+├── StatistiqueCRUD.php        read-only figures of the admin dashboard
 ├── Controller.php             base class: render() gives the views all the data they display
 ├── Auth.php  Upload.php  Validator.php  Export.php  Pdf.php  helpers.php  routes.php
 ├── FrontOffice/               AnnonceController · PropositionController · ConversationController ·

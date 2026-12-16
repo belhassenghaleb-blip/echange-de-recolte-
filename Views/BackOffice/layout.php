@@ -20,5 +20,8 @@
 <?php require __DIR__ . '/partials/toasts.php'; ?>
 <?php require __DIR__ . '/partials/confirm.php'; ?>
 <script src="<?= e(asset('Views/BackOffice/assets/js/admin.js')) ?>"></script>
+<?php foreach ($scripts ?? [] as $script): /* fichiers demandés par la page */ ?>
+<script src="<?= e(asset('Views/BackOffice/assets/js/' . $script)) ?>"></script>
+<?php endforeach; ?>
 </body>
 </html>
