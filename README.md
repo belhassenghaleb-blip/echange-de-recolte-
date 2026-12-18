@@ -2,7 +2,7 @@
 
 ![PHP](https://img.shields.io/badge/PHP-8.1%2B-777bb4) ![Database](https://img.shields.io/badge/database-MySQL%20%2F%20PDO-00758f) ![Architecture](https://img.shields.io/badge/architecture-MVC-556b2f)
 
-## Table des Matières
+## Table of Contents
 - [Overview](#overview)
 - [Features](#features)
 - [Tech Stack](#tech-stack)
@@ -35,17 +35,27 @@ This project was developed as part of the **Web Technologies Project (PW) – 2n
 - **Map** of the announcements by city (Google Maps)
 - Exports: PDF sheet of an announcement, CSV (Excel) file of your own announcements
 - Client-side + server-side input validation (*contrôle de saisie*)
+- Three languages: French, Arabic and English (`?lang=`, remembered in the session and a cookie); Arabic pages are displayed right to left (`dir="rtl"` + `rtl.css`)
 
 **Back Office (admin)**
-- Dashboard: counters, announcements waiting for moderation, most-published products
+- Dashboard: counters, this month compared with the same days of the previous month, announcements waiting for moderation, most-published products, recent activity
+- Four charts drawn with **Chart.js** (local file, no CDN): announcements per month, by category, proposal statuses, top 5 locations; each chart can also show its numbers in a table
 - List / filter / search all announcements, change status, delete (use cases *Gérer les annonces* and *Supprimer annonce signalée*)
+- Bulk actions on the announcements list: select several rows, then change their status or delete them
 - Announcement detail with every proposal
+- Proposals: list of all proposals with filters
+- Reports: reported announcements, with *reactivate* and *delete* actions
+- Members: list and member page (read-only; accounts belong to Module 1)
+- Lists: sortable columns and rows per page (10, 15, 25, 50 or 100; default 15)
+- Side menu by sections with counters, a collapsed mode remembered in the browser (`localStorage`) and a drawer on mobile
 - Exports of the filtered list: CSV (Excel) and PDF report
 
 ## Tech Stack
 ### Frontend
 - HTML5, CSS3 (custom stylesheet using the project's *charte graphique*: blue, olive green, terracotta, red, gold, cream)
 - Vanilla JavaScript (form validation, confirmations, notification counter, map)
+- **Chart.js** for the admin charts, stored in the project (`Views/BackOffice/assets/js/chart.umd.min.js`, license in `chart.LICENSE.md`)
+- **Cairo** font loaded from **Google Fonts**, only for the Arabic pages
 - Template integration pattern from the *Template Integration* workshop (`partials/`, `layout.php`)
 
 ### Backend
@@ -62,8 +72,10 @@ config.php                     settings + PDO connection (class Config::getConne
 index.php                      single entry point  (index.php?page=<key>)
 racines_de_demain.sql          database schema + demo data
 demo_tableau_de_bord.sql       optional: 12 months of demo listings for the admin charts
-migrations/                    SQL scripts to update a database created before messages and notifications
-composer.json                  PHP libraries (Dompdf), installed in vendor/ (git-ignored)
+migrations/                    SQL scripts to update a database created before messages and notifications (001, 002)
+composer.json  composer.lock   PHP libraries (Dompdf), installed in vendor/ (git-ignored)
+includes/lang.php              language of the visitor (fr, ar, en) and translation function t()
+lang/                          texts of each language: fr.php · ar.php · en.php
 Models/                        entity classes (from the class diagram)
 ├── Entity.php                 abstract base class (inheritance, read-only array access for the views)
 ├── Annonce.php                private properties + constructor + getters / setters
@@ -80,13 +92,17 @@ Controllers/
 ├── UtilisateurCRUD.php        read-only access to users
 ├── StatistiqueCRUD.php        read-only figures of the admin dashboard
 ├── Controller.php             base class: render() gives the views all the data they display
+├── ListQuery.php              trait: filtered, sorted (TRIS whitelist) and paginated lists
 ├── Auth.php  Upload.php  Validator.php  Export.php  Pdf.php  helpers.php  routes.php
 ├── FrontOffice/               AnnonceController · PropositionController · ConversationController ·
 │                              NotificationController · AuthController · ErrorController
-└── BackOffice/                DashboardController · AnnonceController
+└── BackOffice/                ListController (base of the admin lists) · DashboardController ·
+                               AnnonceController · PropositionController · SignalementController ·
+                               MembreController
 Views/
-├── FrontOffice/               layout.php · partials/ · pages/ · pdf/ · assets/ (css, js)
-└── BackOffice/                layout.php · partials/ · pages/ · pdf/ · assets/ (css, js)
+├── FrontOffice/               layout.php · partials/ · pages/ · pdf/ · assets/ (css, js, img)
+├── BackOffice/                layout.php · partials/ · pages/ · pdf/ · assets/ (css, js with Chart.js, img)
+└── shared/                    lang_switch.php (language menu) · flags/
 uploads/annonces/              user photos (git-ignored, except .gitkeep and .htaccess)
 ```
 
@@ -118,7 +134,7 @@ utilisateur 1 ──< notification (about one annonce, optionally one conversati
 - A database created before messages and notifications existed can be updated without losing data by running the scripts of `migrations/` in order.
 
 ## Security
-- **SQL injection:** every query uses PDO prepared statements with bound parameters (real prepares, `ATTR_EMULATE_PREPARES = false`); `LIMIT/OFFSET` bound as integers, `ORDER BY` fixed in code, `%` and `_` escaped in `LIKE` searches.
+- **SQL injection:** every query that contains user data uses PDO prepared statements with bound parameters (real prepares, `ATTR_EMULATE_PREPARES = false`); fixed queries without any user data use `query()` (e.g. `AnnonceCRUD::stats()`); `LIMIT/OFFSET` bound as integers; the sort column chosen in the lists goes through a whitelist (`TRIS` constants, applied by `ListQuery::orderBy()`) and the direction can only be `ASC` or `DESC`; the other `ORDER BY` are written in the code; `%` and `_` escaped in `LIKE` searches.
 - **XSS:** every value printed in the views goes through `e()` (`htmlspecialchars`, `ENT_QUOTES`, UTF-8); the JavaScript only uses `textContent`.
 - **CSRF:** a random token (`random_bytes`) in every POST form, checked with `hash_equals()`; state-changing actions accept POST only.
 - **Access control:** `Auth::require()` / `Auth::requireAdmin()` on every protected route, plus ownership checks (a member can only edit/delete their own announcements and answer proposals on them).
