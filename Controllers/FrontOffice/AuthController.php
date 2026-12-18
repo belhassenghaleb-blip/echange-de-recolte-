@@ -8,7 +8,7 @@ use Controllers\Auth;
 use Controllers\Controller;
 use Controllers\UtilisateurCRUD;
 
-/** Connexion de démonstration (à remplacer par le login du Module 1 : 'dev_login' => false). */
+/** Connexion de démonstration (à remplacer par le login du Module 1, puis désactiver avec APP_DEV_LOGIN=0). */
 final class AuthController extends Controller
 {
     public function devLogin(): void

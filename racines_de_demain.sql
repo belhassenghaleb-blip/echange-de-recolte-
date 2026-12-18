@@ -1,3 +1,6 @@
+-- Installation neuve : crée la base racines_de_demain, ses 7 tables et les données de démonstration.
+-- Attention : les tables existantes sont supprimées puis recréées. Pour une base existante, voir migrations/.
+
 CREATE DATABASE IF NOT EXISTS racines_de_demain
     CHARACTER SET utf8mb4
     COLLATE utf8mb4_unicode_ci;

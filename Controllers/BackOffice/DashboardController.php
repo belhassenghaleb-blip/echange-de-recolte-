@@ -10,6 +10,7 @@ use Controllers\PropositionCRUD;
 use Controllers\StatistiqueCRUD;
 use Models\Proposition;
 
+/** Back Office : tableau de bord (compteurs, évolutions, graphiques, activité récente). */
 final class DashboardController extends Controller
 {
     private const RECENTS = 5;

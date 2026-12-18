@@ -91,12 +91,12 @@ final class ConversationController extends Controller
         $id = (int) $conversation->getIdConversation();
 
         [$errors, $values] = Validator::message($_POST);
+        // L'expéditeur vient de la session, jamais du formulaire.
         if ($errors) {
             flash('error', implode(' ', $errors));
         } elseif (!$this->conversations->addMessage($conversation, Auth::id(), $values['message'])) {
-            // L'expéditeur vient de la session, jamais du formulaire.
             flash('error', t('message.too_many', ['max' => ConversationCRUD::MAX_PAR_MINUTE]));
-            $errors = ['message' => 'limite'];
+            $errors = ['message' => 'limite'];   // limite atteinte : le texte saisi est gardé en brouillon ci-dessous
         }
         if ($errors && $values['message'] !== '') {
             $_SESSION['brouillon'][$id] = mb_substr($values['message'], 0, 1000);

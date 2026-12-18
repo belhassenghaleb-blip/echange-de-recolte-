@@ -39,7 +39,6 @@ final class Config
             return;
         }
 
-        // Vrai en HTTPS.
         $isHttps = !empty($_SERVER['HTTPS']) && strtolower((string) $_SERVER['HTTPS']) !== 'off';
 
         session_set_cookie_params([

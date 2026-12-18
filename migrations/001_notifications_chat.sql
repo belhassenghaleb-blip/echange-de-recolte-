@@ -1,9 +1,7 @@
--- =====================================================================
 -- Migration 001 : notifications + chat entre membres
 -- À exécuter sur une base racines_de_demain EXISTANTE : elle ajoute seulement
 -- les 3 nouvelles tables, sans supprimer ni modifier les données existantes.
 -- (Pour une installation neuve, racines_de_demain.sql contient déjà ces tables.)
--- =====================================================================
 
 USE racines_de_demain;
 SET NAMES utf8mb4;

@@ -18,7 +18,6 @@ final class Upload
 
     public static function save(array $file): string
     {
-        // Code d'erreur PHP
         $error = $file['error'] ?? UPLOAD_ERR_NO_FILE;
         if ($error !== UPLOAD_ERR_OK) {
             throw new \InvalidArgumentException(self::errorMessage($error));
@@ -30,12 +29,10 @@ final class Upload
             throw new \InvalidArgumentException(t('upload.failed'));
         }
 
-        // Taille maximale
         if (!is_int($file['size'] ?? null) || $file['size'] > self::MAX_SIZE || filesize($tmp) > self::MAX_SIZE) {
             throw new \InvalidArgumentException(t('upload.too_big'));
         }
 
-        // Extension autorisée
         $extension = strtolower(pathinfo((string) ($file['name'] ?? ''), PATHINFO_EXTENSION));
         if (!in_array($extension, self::EXTENSIONS, true)) {
             throw new \InvalidArgumentException(t('upload.bad_format'));
