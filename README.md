@@ -36,6 +36,7 @@ This project was developed as part of the **Web Technologies Project (PW) – 2n
 - Exports: PDF sheet of an announcement, CSV (Excel) file of your own announcements
 - Client-side + server-side input validation (*contrôle de saisie*)
 - Three languages: French, Arabic and English (`?lang=`, remembered in the session and a cookie); Arabic pages are displayed right to left (`dir="rtl"` + `rtl.css`)
+- **AI chatbot** (Google Gemini), open to visitors: answers questions about the site and gives advice on harvests and traditional Tunisian seeds, politely refuses other topics, replies in the visitor's language (fr, ar, en), and cites matching active announcements with links to them. The API is called on the server only (PHP + cURL); history of the last 10 messages kept in the session, 5 questions per minute, 500 characters per question; without an API key the widget shows "unavailable" and the rest of the site works normally
 
 **Back Office (admin)**
 - Dashboard: counters, this month compared with the same days of the previous month, announcements waiting for moderation, most-published products, recent activity
@@ -63,6 +64,7 @@ This project was developed as part of the **Web Technologies Project (PW) – 2n
 - **MySQL / MariaDB** accessed through **PDO** (prepared statements, transactions)
 - **Dompdf** (installed with Composer) for the PDF exports
 - Apache 2.4 (XAMPP) for local development
+- **Google Gemini API** (chatbot), called with PHP cURL
 
 ## Architecture
 PHP MVC. `config.php` lives at the root, outside the MVC folders.
@@ -192,6 +194,11 @@ No configuration is needed on XAMPP: the defaults below are used when a variable
 | `DB_NAME` | `racines_de_demain` | database name |
 | `DB_USER` | `root` | MySQL user |
 | `DB_PASS` | _(empty)_ | MySQL password |
+| `CHATBOT_API_KEY` | _(empty)_ | Google Gemini API key; empty = chatbot unavailable |
+| `CHATBOT_MODEL` | `gemini-3.5-flash-lite` | Gemini model used by the chatbot |
+
+**Chatbot key on XAMPP:** never write the key in the project or in Git. Add the line `SetEnv CHATBOT_API_KEY "your-key"` at the end of `C:\xampp\apache\conf\httpd.conf` (outside the project folder), then restart Apache.
+`config.php` reads it with `getenv('CHATBOT_API_KEY')`; it is only used on the server and never sent to the browser.
 
 ### Demo accounts
 `index.php?page=dev-login` lets you log in as *Admin Racines* (admin), *Amel Ben Salah*, *Karim Jebali* or *Sonia Mansouri*.
@@ -200,7 +207,7 @@ Back Office: `index.php?page=admin` (admin account).
 ### Integrating with the other modules
 - **Module 1 (Utilisateurs):** the real login only has to store `idUtilisateur`, `nom`, `prenom`, `role` in `$_SESSION['user']` (see `Controllers/Auth.php`). Then disable the demo login with `APP_DEV_LOGIN=0`.
 - **Template:** `Views/FrontOffice/layout.php` and `Views/BackOffice/layout.php` assemble the `partials/` like in the workshop; replace the markup inside `partials/*` and the CSS in each office's `assets/css`, keeping the PHP variables (`$title`, `$currentPage`, `$content`).
-- **AI:** replace the body of `AnnonceController::suggestionsFor()` (FrontOffice) with a call to an AI service.
+- **AI:** the chatbot already uses Google Gemini. The suggestions of the home page (`annonces`) are still based on SQL rules (active announcements in the member's own categories first), ready to be replaced by a call to the AI: only the body of `AnnonceController::suggestionsFor()` (FrontOffice) has to change.
 
 ## Acknowledgments
 - Esprit School of Engineering – Tunisia, for the academic framework and workshops
