@@ -389,6 +389,7 @@ return [
     'chatbot.too_long' => 'Votre question ne doit pas dépasser :max caractères.',
     'chatbot.limit' => 'Trop de questions en peu de temps. Réessayez dans une minute.',
     'chatbot.error' => 'L\'assistant n\'a pas pu répondre. Réessayez plus tard.',
+    'chatbot.links' => 'Annonces trouvées',
     'chatbot.suggest_publish' => 'Comment publier une annonce ?',
     'chatbot.suggest_exchange' => 'Comment proposer un échange ?',
     'chatbot.suggest_seeds' => 'Comment conserver mes graines ?',

@@ -10,7 +10,8 @@ $suggestions = ['chatbot.suggest_publish', 'chatbot.suggest_exchange', 'chatbot.
 <div id="chatbot" class="chatbot"
      data-url="<?= e(url('chatbot')) ?>"
      data-clear-url="<?= e(url('chatbot-clear')) ?>"
-     data-error="<?= e(t('chatbot.error')) ?>">
+     data-error="<?= e(t('chatbot.error')) ?>"
+     data-links-label="<?= e(t('chatbot.links')) ?>">
 
     <button type="button" class="chatbot-toggle" aria-expanded="false" aria-controls="chatbot-panel">
         <span aria-hidden="true">💬</span> <?= e(t('chatbot.open')) ?>
@@ -34,6 +35,14 @@ $suggestions = ['chatbot.suggest_publish', 'chatbot.suggest_exchange', 'chatbot.
             <?php foreach ($chatbotHistorique as $msg): ?>
                 <?php if (!is_array($msg) || !isset($msg['role'], $msg['text'])) { continue; } ?>
                 <p class="chatbot-msg <?= $msg['role'] === 'user' ? 'user' : 'bot' ?>"><?= e((string) $msg['text']) ?></p>
+                <?php if (!empty($msg['liens']) && is_array($msg['liens'])): ?>
+                    <!-- liens vers les annonces citées : titre + url construits par le serveur (ChatbotController) -->
+                    <ul class="chatbot-liens" aria-label="<?= e(t('chatbot.links')) ?>">
+                        <?php foreach ($msg['liens'] as $lien): ?>
+                            <li><a href="<?= e((string) $lien['url']) ?>"><?= e((string) $lien['titre']) ?></a></li>
+                        <?php endforeach; ?>
+                    </ul>
+                <?php endif; ?>
             <?php endforeach; ?>
             <?php if (!$chatbotActif): ?>
                 <p class="chatbot-msg bot erreur accueil"><?= e(t('chatbot.unavailable')) ?></p>

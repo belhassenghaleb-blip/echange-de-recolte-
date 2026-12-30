@@ -152,6 +152,54 @@ class AnnonceCRUD
         return array_map(fn(array $r) => new Annonce($r), $stmt->fetchAll());
     }
 
+    /**
+     * Chatbot : annonces ACTIVES dont le produit, le titre, la catégorie ou la ville contient un des mots,
+     * ou dont la catégorie est dans $categories. Les plus pertinentes d'abord (nombre de mots trouvés).
+     * Seulement des colonnes publiques, sans jointure avec utilisateur : aucun nom, email ni message.
+     * @param string[] $mots
+     * @param string[] $categories valeurs de config('categories')
+     * @return list<array{id: int, titre: string, produit: string, categorie: string, quantite: string,
+     *                    unite: string, ville: string, echangeSouhaite: string}>
+     */
+    public function searchPublic(array $mots, array $categories, int $limit): array
+    {
+        $tests = [];    // chaque test vaut 1 (vrai) ou 0 (faux) : leur somme = score de l'annonce
+        $params = [];
+        foreach ($mots as $mot) {
+            $like = '%' . self::escapeLike($mot) . '%';
+            $tests[] = '(produit LIKE ?) + (titre LIKE ?) + (CAST(categorie AS CHAR) LIKE ?) + (localisation LIKE ?)';
+            array_push($params, $like, $like, $like, $like);
+        }
+        if ($categories) {
+            $tests[] = '(categorie IN (' . self::marks($categories) . '))';
+            array_push($params, ...$categories);
+        }
+        if (!$tests) {
+            return [];
+        }
+
+        $sql = "SELECT idAnnonce, titre, produit, categorie, quantite, unite, localisation, echangeSouhaite,
+                       (" . implode(' + ', $tests) . ") AS score
+                FROM annonce
+                WHERE statut = 'active'
+                HAVING score > 0
+                ORDER BY score DESC, datePublication DESC
+                LIMIT " . max(1, $limit);
+        $stmt = $this->db->prepare($sql);
+        $stmt->execute($params);
+
+        return array_map(fn(array $r) => [
+            'id'              => (int) $r['idAnnonce'],
+            'titre'           => (string) $r['titre'],
+            'produit'         => (string) $r['produit'],
+            'categorie'       => (string) $r['categorie'],
+            'quantite'        => (string) (float) $r['quantite'],   // « 5.00 » => « 5 »
+            'unite'           => (string) $r['unite'],
+            'ville'           => (string) $r['localisation'],
+            'echangeSouhaite' => (string) $r['echangeSouhaite'],
+        ], $stmt->fetchAll());
+    }
+
     public function add(Annonce $a): int
     {
         $sql = 'INSERT INTO annonce

@@ -389,6 +389,7 @@ return [
     'chatbot.too_long' => 'يجب ألا يتجاوز سؤالك :max حرفًا.',
     'chatbot.limit' => 'أسئلة كثيرة في وقت قصير. أعد المحاولة بعد دقيقة.',
     'chatbot.error' => 'تعذّر على المساعد الرد. أعد المحاولة لاحقًا.',
+    'chatbot.links' => 'الإعلانات الموجودة',
     'chatbot.suggest_publish' => 'كيف أنشر إعلانًا؟',
     'chatbot.suggest_exchange' => 'كيف أقترح تبادلًا؟',
     'chatbot.suggest_seeds' => 'كيف أحافظ على بذوري؟',

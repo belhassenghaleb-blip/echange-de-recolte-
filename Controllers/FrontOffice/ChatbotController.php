@@ -3,6 +3,7 @@ declare(strict_types=1);
 
 namespace Controllers\FrontOffice;
 
+use Controllers\AnnonceCRUD;
 use Controllers\Chatbot;
 use Controllers\Controller;
 
@@ -12,6 +13,22 @@ final class ChatbotController extends Controller
     private const MAX_LONGUEUR = 500;    // caractères par question
     private const MAX_PAR_MINUTE = 5;    // questions par minute et par session
     private const MAX_HISTORIQUE = 10;   // messages gardés en session (questions + réponses)
+    private const MAX_ANNONCES = 5;      // annonces envoyées au modèle et affichées en liens
+    private const MAX_MOTS = 6;          // mots de la question cherchés dans les annonces
+
+    /** Mots trop courants pour chercher une annonce (fr, en, ar), y compris les mots du site lui-même. */
+    private const MOTS_VIDES = [
+        'les', 'des', 'une', 'est', 'pour', 'avec', 'dans', 'sur', 'que', 'qui', 'quoi', 'quel', 'quelle',
+        'quels', 'quelles', 'comment', 'combien', 'quand', 'mes', 'mon', 'vos', 'votre', 'nos', 'notre',
+        'ces', 'cet', 'cette', 'aux', 'par', 'pas', 'plus', 'très', 'bien', 'faire', 'peux', 'peut', 'veux',
+        'voudrais', 'cherche', 'chercher', 'trouver', 'avoir', 'sont', 'ont', 'bonjour', 'merci', 'salut', 'vous', 'avez', 'besoin',
+        'annonce', 'annonces', 'échange', 'échanges', 'échanger', 'proposer', 'proposition', 'publier', 'site',
+        'conserver', 'garder', 'semer', 'planter', 'graine', 'graines', 'récolte', 'récoltes', 'disponible',
+        'the', 'and', 'for', 'with', 'how', 'what', 'where', 'when', 'are', 'there', 'any', 'have', 'find',
+        'looking', 'want', 'can', 'listing', 'listings', 'exchange', 'hello', 'store', 'seed', 'seeds',
+        'كيف', 'هل', 'عن', 'في', 'من', 'على', 'إلى', 'أبحث', 'ابحث', 'يوجد', 'توجد', 'أريد', 'اريد', 'إعلان',
+        'إعلانات', 'تبادل', 'ماذا', 'أين', 'متى', 'لدي', 'عندي', 'شكرا', 'مرحبا',
+    ];
 
     /** POST index.php?page=chatbot : message + csrf => {"ok":true,"reply":"…"} ou {"ok":false,"error":"…"} */
     public function send(): void
@@ -47,22 +64,69 @@ final class ChatbotController extends Controller
         $historique = $_SESSION['chatbot'] ?? [];
         $historique[] = ['role' => 'user', 'text' => $message];
 
+        // Annonces actives liées à la question (null = aucun mot utile, donc pas de recherche).
+        [$mots, $categories] = $this->motsCles($message);
+        $annonces = ($mots || $categories)
+            ? (new AnnonceCRUD())->searchPublic($mots, $categories, self::MAX_ANNONCES)
+            : null;
+
         // Libère la session pendant l'attente : sinon les autres pages du même visiteur restent bloquées.
         session_write_close();
-        $reponse = Chatbot::ask($historique, lang());
+        $reponse = Chatbot::ask($historique, lang(), $annonces);
         session_start();
 
         if ($reponse === null) {
             $this->json(['ok' => false, 'error' => t('chatbot.error')], 502);
         }
 
+        // Liens affichés sous la réponse : construits ici avec url(), jamais par le modèle.
+        $liens = array_map(
+            fn(array $a) => ['titre' => $a['titre'], 'url' => url('annonce', ['id' => $a['id']])],
+            $annonces ?? []
+        );
+
         // Relit l'historique (il a pu être effacé pendant l'attente), ajoute l'échange, garde les 10 derniers.
         $historique = $_SESSION['chatbot'] ?? [];
         $historique[] = ['role' => 'user', 'text' => $message];
-        $historique[] = ['role' => 'model', 'text' => $reponse];
+        $historique[] = ['role' => 'model', 'text' => $reponse, 'liens' => $liens];
         $_SESSION['chatbot'] = array_slice($historique, -self::MAX_HISTORIQUE);
 
-        $this->json(['ok' => true, 'reply' => $reponse]);
+        $this->json(['ok' => true, 'reply' => $reponse, 'liens' => $liens]);
+    }
+
+    /**
+     * Mots à chercher dans les annonces + catégories citées dans la question (en fr, ar ou en).
+     * Exemple : « Je cherche des tomates à Nabeul » => mots ['tomate', 'nabeul'].
+     * @return array{0: string[], 1: string[]}
+     */
+    private function motsCles(string $question): array
+    {
+        $question = mb_strtolower($question);
+
+        // Catégories : on compare avec leur nom dans les 3 langues (« بذور » ou « seeds » => graines).
+        $categories = [];
+        foreach ((array) config('categories') as $c) {
+            foreach (array_keys(LANGUES) as $code) {
+                $nom = mb_strtolower(with_lang($code, fn() => t_value('category', $c)));
+                if (mb_strpos($question, $nom) !== false) {
+                    $categories[] = $c;
+                    break;
+                }
+            }
+        }
+
+        // Mots : lettres et chiffres seulement, 3 caractères au moins, sans les mots trop courants.
+        $mots = [];
+        foreach (preg_split('/[^\p{L}\p{N}]+/u', $question, -1, PREG_SPLIT_NO_EMPTY) as $mot) {
+            if (mb_strlen($mot) < 3 || in_array($mot, self::MOTS_VIDES, true)) {
+                continue;
+            }
+            if (mb_strlen($mot) > 4 && preg_match('/[sx]$/u', $mot)) {
+                $mot = mb_substr($mot, 0, -1);   // pluriel simple : « tomates » => « tomate »
+            }
+            $mots[$mot] = true;                  // clé = pas de doublon
+        }
+        return [array_slice(array_keys($mots), 0, self::MAX_MOTS), $categories];
     }
 
     /** POST index.php?page=chatbot-clear : efface la conversation gardée en session. */

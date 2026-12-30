@@ -35,6 +35,24 @@ document.addEventListener('DOMContentLoaded', function () {
         return p;
     }
 
+    // Liens vers les annonces citées, placés après la bulle du bot. Titre et url viennent du serveur (url()).
+    function ajouterLiens(liens, apres) {
+        if (!Array.isArray(liens) || liens.length === 0) { return; }
+        var ul = document.createElement('ul');
+        ul.className = 'chatbot-liens';
+        ul.setAttribute('aria-label', widget.dataset.linksLabel);
+        liens.forEach(function (lien) {
+            var li = document.createElement('li');
+            var a = document.createElement('a');
+            a.href = lien.url;
+            a.textContent = lien.titre;   // textContent : un titre avec du HTML reste du texte
+            li.appendChild(a);
+            ul.appendChild(li);
+        });
+        liste.insertBefore(ul, apres.nextSibling);   // juste après la bulle du bot
+        liste.scrollTop = liste.scrollHeight;
+    }
+
     // Pendant l'attente : boutons bloqués, pour éviter les doubles envois.
     function bloquer(oui) {
         enCours = oui;
@@ -71,6 +89,7 @@ document.addEventListener('DOMContentLoaded', function () {
                 if (data.ok) {
                     attente.textContent = data.reply;
                     attente.className = 'chatbot-msg bot';
+                    ajouterLiens(data.liens, attente);
                 } else {
                     throw { serveur: data.error };
                 }
@@ -112,7 +131,7 @@ document.addEventListener('DOMContentLoaded', function () {
         poster(widget.dataset.clearUrl, donnees)
             .then(function (data) {
                 if (!data.ok) { throw new Error(); }
-                liste.querySelectorAll('.chatbot-msg:not(.accueil)').forEach(function (n) { n.remove(); });
+                liste.querySelectorAll('.chatbot-msg:not(.accueil), .chatbot-liens').forEach(function (n) { n.remove(); });
             })
             .catch(function () { ajouter(widget.dataset.error, 'bot erreur'); })
             .then(function () { bloquer(false); });

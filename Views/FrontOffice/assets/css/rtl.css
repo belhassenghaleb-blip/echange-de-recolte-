@@ -21,7 +21,7 @@ h1, h2, h3 { line-height: 1.4; }
 .table th, .table td { text-align: right; }
 
 /* textes écrits par les membres : chaque texte garde son propre sens (français ou arabe) */
-.chat-text, .chatbot-msg, .chatbot-form textarea, .description, .card-body h3, .detail h1 { unicode-bidi: plaintext; }
+.chat-text, .chatbot-msg, .chatbot-liens a, .chatbot-form textarea, .description, .card-body h3, .detail h1 { unicode-bidi: plaintext; }
 
 @media (max-width: 960px) {
     .user-box { margin-left: 0; margin-right: auto; }

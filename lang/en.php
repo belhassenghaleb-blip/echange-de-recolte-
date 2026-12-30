@@ -389,6 +389,7 @@ return [
     'chatbot.too_long' => 'Your question must not exceed :max characters.',
     'chatbot.limit' => 'Too many questions in a short time. Try again in a minute.',
     'chatbot.error' => 'The assistant could not answer. Please try again later.',
+    'chatbot.links' => 'Listings found',
     'chatbot.suggest_publish' => 'How do I post a listing?',
     'chatbot.suggest_exchange' => 'How do I propose an exchange?',
     'chatbot.suggest_seeds' => 'How do I store my seeds?',

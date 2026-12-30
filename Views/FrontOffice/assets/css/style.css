@@ -226,6 +226,10 @@ a.notif-open { text-decoration: none; }
 .chatbot-suggestion:hover:not(:disabled) { background: var(--green-pale); }
 .chatbot-suggestion:disabled { opacity: .55; cursor: not-allowed; }
 .chatbot-suggestion:focus-visible { outline: 3px solid var(--green-pale); outline-offset: 2px; }
+/* liens vers les annonces citées par le bot, sous sa réponse */
+.chatbot-liens { align-self: flex-start; max-width: 85%; margin: -.2rem 0 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: .25rem; }
+.chatbot-liens a { display: block; padding: .3rem .7rem; border-inline-start: 3px solid var(--green); background: var(--white); color: var(--green-dark); font-size: .88rem; text-decoration: none; overflow-wrap: anywhere; }
+.chatbot-liens a:hover, .chatbot-liens a:focus-visible { text-decoration: underline; }
 .chatbot-msg.erreur { background: var(--danger-bg); color: var(--danger-ink); border-color: transparent; }
 .chatbot-privacy { margin: 0; padding: .4rem 1rem; font-size: .78rem; color: var(--muted); border-top: 1px solid var(--line); }
 .chatbot-form { display: flex; flex-direction: column; gap: .5rem; padding: .6rem 1rem .9rem; margin: 0; }
