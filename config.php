@@ -30,6 +30,13 @@ final class Config
         if ($key === 'dev_login') {
             return self::env('APP_DEV_LOGIN', '1') === '1';
         }
+        // Chatbot : clé lue dans l'environnement, jamais écrite dans le code. Vide = chatbot indisponible.
+        if ($key === 'chatbot_key') {
+            return self::env('CHATBOT_API_KEY', '');
+        }
+        if ($key === 'chatbot_model') {
+            return self::env('CHATBOT_MODEL', 'gemini-3.5-flash-lite');
+        }
         return self::SETTINGS[$key] ?? $default;
     }
 

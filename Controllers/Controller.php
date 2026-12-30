@@ -20,6 +20,9 @@ abstract class Controller
                 'devLogin'  => (bool) config('dev_login'),
                 'nonLues'   => Auth::check() ? (new NotificationCRUD())->countUnread(Auth::id()) : 0,
                 'msgNonLus' => Auth::check() ? (new ConversationCRUD())->countUnread(Auth::id()) : 0,
+                // Widget du chatbot (partials/chatbot.php) : clé présente ? + conversation gardée en session
+                'chatbotActif'      => Chatbot::isEnabled(),
+                'chatbotHistorique' => is_array($_SESSION['chatbot'] ?? null) ? $_SESSION['chatbot'] : [],
             ];
         }
         if ($office === 'BackOffice') {

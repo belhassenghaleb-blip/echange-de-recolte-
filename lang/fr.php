@@ -374,6 +374,25 @@ return [
     'file.listings' => 'annonces',
     'file.report' => 'rapport-annonces',
 
+    // Chatbot
+    'chatbot.open' => 'Assistant',
+    'chatbot.title' => 'Assistant Racines de Demain',
+    'chatbot.close' => 'Fermer l\'assistant',
+    'chatbot.welcome' => 'Bonjour ! Je peux vous aider à utiliser le site et vous donner des conseils sur les récoltes et les semences traditionnelles tunisiennes.',
+    'chatbot.label' => 'Votre question',
+    'chatbot.placeholder' => 'Écrivez votre question…',
+    'chatbot.send' => 'Envoyer',
+    'chatbot.clear' => 'Effacer la conversation',
+    'chatbot.privacy' => 'Ne partagez pas d\'informations personnelles dans ce chat.',
+    'chatbot.unavailable' => 'L\'assistant est indisponible pour le moment.',
+    'chatbot.empty' => 'Écrivez une question.',
+    'chatbot.too_long' => 'Votre question ne doit pas dépasser :max caractères.',
+    'chatbot.limit' => 'Trop de questions en peu de temps. Réessayez dans une minute.',
+    'chatbot.error' => 'L\'assistant n\'a pas pu répondre. Réessayez plus tard.',
+    'chatbot.suggest_publish' => 'Comment publier une annonce ?',
+    'chatbot.suggest_exchange' => 'Comment proposer un échange ?',
+    'chatbot.suggest_seeds' => 'Comment conserver mes graines ?',
+
     // JavaScript : toutes les clés « js. » sont envoyées à la page en JSON
     'js.field' => 'Ce champ',
     'js.required' => ':label est obligatoire.',

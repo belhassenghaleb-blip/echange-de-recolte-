@@ -374,6 +374,25 @@ return [
     'file.listings' => 'listings',
     'file.report' => 'listings-report',
 
+    // Chatbot
+    'chatbot.open' => 'Assistant',
+    'chatbot.title' => 'Racines de Demain assistant',
+    'chatbot.close' => 'Close the assistant',
+    'chatbot.welcome' => 'Hello! I can help you use the site and give advice on Tunisian harvests and traditional seeds.',
+    'chatbot.label' => 'Your question',
+    'chatbot.placeholder' => 'Type your question…',
+    'chatbot.send' => 'Send',
+    'chatbot.clear' => 'Clear the conversation',
+    'chatbot.privacy' => 'Do not share personal information in this chat.',
+    'chatbot.unavailable' => 'The assistant is unavailable right now.',
+    'chatbot.empty' => 'Please type a question.',
+    'chatbot.too_long' => 'Your question must not exceed :max characters.',
+    'chatbot.limit' => 'Too many questions in a short time. Try again in a minute.',
+    'chatbot.error' => 'The assistant could not answer. Please try again later.',
+    'chatbot.suggest_publish' => 'How do I post a listing?',
+    'chatbot.suggest_exchange' => 'How do I propose an exchange?',
+    'chatbot.suggest_seeds' => 'How do I store my seeds?',
+
     // JavaScript : toutes les clés « js. » sont envoyées à la page en JSON
     'js.field' => 'This field',
     'js.required' => ':label is required.',

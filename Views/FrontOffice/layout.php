@@ -18,7 +18,9 @@
     <?= $content ?>
 </main>
 <?php require __DIR__ . '/partials/footer.php'; ?>
+<?php require __DIR__ . '/partials/chatbot.php'; ?>
 <script type="application/json" id="i18n"><?= $jsTexts ?></script>
 <script src="<?= e(asset('Views/FrontOffice/assets/js/app.js')) ?>"></script>
+<script src="<?= e(asset('Views/FrontOffice/assets/js/chatbot.js')) ?>"></script>
 </body>
 </html>

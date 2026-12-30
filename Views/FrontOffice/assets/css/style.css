@@ -204,9 +204,43 @@ a.notif-open { text-decoration: none; }
     .user-box { gap: .35rem; }
 }
 
+/* chatbot : bouton flottant en bas, côté fin de ligne (droite en français, gauche en arabe grâce à inset-inline-end) */
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.chatbot { position: fixed; bottom: 1.2rem; inset-inline-end: 1.2rem; z-index: 1200; display: flex; flex-direction: column; align-items: flex-end; gap: .6rem; }
+.chatbot-toggle { display: flex; align-items: center; gap: .4rem; padding: .7rem 1.1rem; border: 0; border-radius: 999px; background: var(--green); color: var(--white); font: 600 .95rem var(--sans); cursor: pointer; box-shadow: 0 6px 18px rgba(0, 0, 0, .18); transition: background-color .2s ease; }
+.chatbot-toggle:hover { background: var(--green-dark); }
+.chatbot-toggle:focus-visible, .chatbot-close:focus-visible { outline: 3px solid var(--green-pale); outline-offset: 2px; }
+.chatbot-panel { order: -1; display: flex; flex-direction: column; width: 22rem; max-height: min(34rem, calc(100vh - 6rem)); background: var(--white); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: 0 12px 32px rgba(0, 0, 0, .18); overflow: hidden; }
+.chatbot-panel[hidden] { display: none; }
+.chatbot-head { display: flex; align-items: center; justify-content: space-between; padding: .7rem 1rem; background: var(--green); color: var(--white); }
+.chatbot-head h2 { margin: 0; font-size: 1.05rem; color: inherit; }
+.chatbot-close { border: 0; background: none; color: inherit; font-size: 1.1rem; cursor: pointer; padding: .1rem .35rem; border-radius: var(--radius-sm); }
+.chatbot-messages { flex: 1; overflow-y: auto; padding: .8rem; display: flex; flex-direction: column; gap: .5rem; background: var(--bg); }
+/* pre-line : garde les retours à la ligne de la réponse du bot */
+.chatbot-msg { margin: 0; padding: .55rem .8rem; max-width: 85%; border-radius: var(--radius-sm); line-height: 1.45; white-space: pre-line; overflow-wrap: anywhere; }
+.chatbot-msg.bot { align-self: flex-start; background: var(--white); border: 1px solid var(--line); color: var(--ink); }
+.chatbot-msg.user { align-self: flex-end; background: var(--green); color: var(--white); }
+.chatbot-msg.attente { color: var(--muted); }
+.chatbot-suggestions { display: flex; flex-wrap: wrap; gap: .4rem; }
+.chatbot-suggestion { padding: .35rem .7rem; border: 1px solid var(--green); border-radius: 999px; background: var(--white); color: var(--green-dark); font: .85rem var(--sans); cursor: pointer; text-align: start; transition: background-color .2s ease; }
+.chatbot-suggestion:hover:not(:disabled) { background: var(--green-pale); }
+.chatbot-suggestion:disabled { opacity: .55; cursor: not-allowed; }
+.chatbot-suggestion:focus-visible { outline: 3px solid var(--green-pale); outline-offset: 2px; }
+.chatbot-msg.erreur { background: var(--danger-bg); color: var(--danger-ink); border-color: transparent; }
+.chatbot-privacy { margin: 0; padding: .4rem 1rem; font-size: .78rem; color: var(--muted); border-top: 1px solid var(--line); }
+.chatbot-form { display: flex; flex-direction: column; gap: .5rem; padding: .6rem 1rem .9rem; margin: 0; }
+.chatbot-form textarea { width: 100%; resize: none; padding: .5rem .65rem; border: 1px solid var(--field-line); border-radius: var(--radius-sm); font: inherit; }
+.chatbot-actions { display: flex; justify-content: space-between; gap: .5rem; }
+.chatbot-actions .btn:disabled { opacity: .55; cursor: not-allowed; }
+@media (max-width: 600px) {
+    .chatbot { bottom: .8rem; inset-inline-end: .8rem; }
+    .chatbot-panel { position: fixed; inset: auto .5rem 4.5rem .5rem; width: auto; max-height: calc(100vh - 6rem); }
+    .chatbot-msg { max-width: 92%; }
+}
+
 /* animations désactivées si l'utilisateur le demande (à garder à la fin du fichier) */
 @media (prefers-reduced-motion: reduce) {
-    .nav a, .nav a::after, .bell, .btn { transition: none; }
+    .nav a, .nav a::after, .bell, .btn, .chatbot-toggle, .chatbot-suggestion { transition: none; }
     .bell:hover .bell-icon, .bell-badge:not([hidden]) { animation: none; }
     .btn:hover { transform: none; }
 }

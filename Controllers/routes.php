@@ -32,6 +32,9 @@ return [
     'conversation-contact' => [FrontOffice\ConversationController::class, 'contact'],
     'message-send'         => [FrontOffice\ConversationController::class, 'send'],
 
+    'chatbot'              => [FrontOffice\ChatbotController::class, 'send'],
+    'chatbot-clear'        => [FrontOffice\ChatbotController::class, 'clear'],
+
     'dev-login'            => [FrontOffice\AuthController::class, 'devLogin'],
     'logout'               => [FrontOffice\AuthController::class, 'logout'],
 

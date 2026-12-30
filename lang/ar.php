@@ -374,6 +374,25 @@ return [
     'file.listings' => 'annonces',
     'file.report' => 'rapport-annonces',
 
+    // Chatbot
+    'chatbot.open' => 'المساعد',
+    'chatbot.title' => 'مساعد جذور الغد',
+    'chatbot.close' => 'إغلاق المساعد',
+    'chatbot.welcome' => 'مرحبًا! يمكنني مساعدتك في استعمال الموقع وتقديم نصائح حول المحاصيل والبذور التقليدية التونسية.',
+    'chatbot.label' => 'سؤالك',
+    'chatbot.placeholder' => 'اكتب سؤالك…',
+    'chatbot.send' => 'إرسال',
+    'chatbot.clear' => 'مسح المحادثة',
+    'chatbot.privacy' => 'لا تشارك معلومات شخصية في هذه المحادثة.',
+    'chatbot.unavailable' => 'المساعد غير متاح حاليًا.',
+    'chatbot.empty' => 'اكتب سؤالًا.',
+    'chatbot.too_long' => 'يجب ألا يتجاوز سؤالك :max حرفًا.',
+    'chatbot.limit' => 'أسئلة كثيرة في وقت قصير. أعد المحاولة بعد دقيقة.',
+    'chatbot.error' => 'تعذّر على المساعد الرد. أعد المحاولة لاحقًا.',
+    'chatbot.suggest_publish' => 'كيف أنشر إعلانًا؟',
+    'chatbot.suggest_exchange' => 'كيف أقترح تبادلًا؟',
+    'chatbot.suggest_seeds' => 'كيف أحافظ على بذوري؟',
+
     // JavaScript : toutes les clés « js. » sont envoyées à la page en JSON
     'js.field' => 'هذا الحقل',
     'js.required' => 'حقل «:label» مطلوب.',
